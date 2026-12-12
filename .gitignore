@@ -10,3 +10,4 @@ dist/
 *.tsbuildinfo
 dist-agent/
 .firebase/
+dist-integration/

@@ -14,11 +14,12 @@ A small 3D bust (104 × 132 px, 92 × 116 on phones) fixed in the bottom-right c
 | `EliasFallback.tsx` | SVG stand-in |
 | `assistantService.ts` | Answers: emergency detection + safe local answers, or a server endpoint |
 | `assistant.css` | Self-contained styles (no Tailwind needed, prefixed `.elias-`) |
+| `bridge.ts` | `elias:ask` window event: lets the body map (or any feature) hand a question to Élias |
 
 ## Steps
 1. Requirements: React 18 or 19 + TypeScript, bundler with dynamic `import()` (Vite / Lovable OK).
 2. Install: `npm install three@^0.180.0` and `npm install -D @types/three@^0.180.0` (three ≥ 0.163 is required).
-3. Copy the six files above into `src/features/assistant/` (keep file names; imports are relative).
+3. Copy the seven files above into `src/features/assistant/` (keep file names; imports are relative).
 4. Render it **once**, at the app root, outside any route/layout that unmounts:
    ```tsx
    import { AssistantWidget } from './features/assistant/AssistantWidget';

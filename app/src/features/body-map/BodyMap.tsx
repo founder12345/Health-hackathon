@@ -6,7 +6,7 @@ import './body-map.css';
 
 /** 3D body map: tap where it hurts, the area turns soft red and its pain types appear. */
 // ?v= busts browsers that cached an older model; bump it whenever a .glb changes
-const MODELS = { male: '/models/body.glb?v=2', female: '/models/body-female.glb?v=2' } as const;
+const MODELS = { male: '/models/body.glb?v=3', female: '/models/body-female.glb?v=3' } as const;
 type ModelKey = keyof typeof MODELS;
 
 export function BodyMap() {

@@ -14,6 +14,7 @@ AI-powered longevity platform: an interactive body map that becomes a living, lo
 | Frontend code | [app/](app/) |
 | 3D body map (tap where it hurts) | [app/src/features/body-map/](app/src/features/body-map/) · live: https://signal-elias.web.app |
 | Élias, the 3D assistant | [app/src/features/assistant/](app/src/features/assistant/) · live: https://signal-elias.web.app |
+| Integrate body map + Élias into another app (guide for Claude Code) | [app/src/features/CLAUDE-INTEGRATION.md](app/src/features/CLAUDE-INTEGRATION.md) · zip: `bash scripts/package-integration.sh` |
 | Database & Edge Functions | [supabase/](supabase/) |
 | Design system, mockups, assets | [design/](design/) |
 | Utility scripts | [scripts/](scripts/) |

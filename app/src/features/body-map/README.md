@@ -12,10 +12,10 @@ Holographic 3D body: drag to turn, tap where it hurts → the area turns soft re
 | `body-map.css` | Styles |
 
 ## Model
-`app/public/models/body.glb` — 70k triangles, Draco-compressed, **141 kB**. Generated from the reference image with Hunyuan3D-2.1, cleaned and decimated in Blender (source `.blend` kept outside the repo). Decoder in `app/public/draco/`. Modest version (12/12): genitals smoothed into a mannequin-like shape, buttocks reduced by ~55 % of their protrusion.
+`app/public/models/body.glb` — 70k triangles, Draco-compressed, **161 kB**. Generated from the reference image with Hunyuan3D-2.1, cleaned and decimated in Blender (source `.blend` kept outside the repo). Decoder in `app/public/draco/`. Modest version (12/12): genitals smoothed into a mannequin-like shape, buttocks reduced by ~55 % of their protrusion. Leaner pass: muscle relief softened (Taubin smoothing) and limbs ~3 % thinner.
 
 ## Female model
-`app/public/models/body-female.glb` — 69k triangles, **124 kB**. Reference image generated with FLUX (modest anatomy mannequin), mesh with Hunyuan3D-2.1; in Blender: floor removed, chest and pelvis details smoothed, buttocks reduced (~50 % of the protrusion). Switch with the **Male / Female** toggle.
+`app/public/models/body-female.glb` — 69k triangles, **149 kB**. Reference image generated with FLUX (modest anatomy mannequin), mesh with Hunyuan3D-2.1; in Blender: floor removed, chest and pelvis details smoothed, buttocks reduced (~50 % of the protrusion); slimmed by an inward offset proportional to local thickness (~12 % thinner torso and limbs, head untouched). Switch with the **Male / Female** toggle.
 
 ## Regions
 Computed at load from landmarks measured on the mesh (neck = narrowest slice, crotch = leg split, armpit = arm separation…), so a different body model works without re-painting. Hands resting on the thighs are found from the wrist position, and isolated specks are cleaned by a neighbour-majority pass. Vertex ids are then turned into per-triangle regions with smoothed borders (`faceRegions.ts`), and the selected region is drawn from a mask blurred over ~4 cm of surface: the red area and its thin outline follow a smooth curve instead of the triangle edges. Debug colours: add `?regions` to the URL.

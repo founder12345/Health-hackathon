@@ -7,6 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./demo": {
+      "types": "./dist/demo.d.ts",
+      "default": "./dist/demo.js"
     }
   },
   "files": ["dist", "README.md", "examples"],
@@ -15,7 +19,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test test/*.test.mjs",
-    "example": "npm run build --silent && node examples/run.mjs"
+    "example": "npm run build --silent && node examples/run.mjs",
+    "demo": "npm run build --silent && node examples/profiles.mjs"
   },
   "devDependencies": { "typescript": "5.9.3" }
 }

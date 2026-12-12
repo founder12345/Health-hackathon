@@ -33,6 +33,7 @@ export interface FollowUpReminder {
   scheduledFor: RecordedDate;
   status: 'pending' | 'completed' | 'cancelled';
   completedAt?: RecordedDate | null;
+  cancelledAt?: RecordedDate | null;
 }
 
 export interface WellnessEntry {
@@ -52,13 +53,13 @@ export interface PreventiveEngagement {
 
 export interface HistoryInput {
   observations: readonly Observation[];
-  checkIns?: readonly CheckIn[];
+  checkIns?: readonly CheckIn[] | null;
 }
 
 export interface AnalyticsInput extends HistoryInput {
-  reminders?: readonly FollowUpReminder[];
-  wellness?: readonly WellnessEntry[];
-  preventiveEngagements?: readonly PreventiveEngagement[];
+  reminders?: readonly FollowUpReminder[] | null;
+  wellness?: readonly WellnessEntry[] | null;
+  preventiveEngagements?: readonly PreventiveEngagement[] | null;
 }
 
 export interface ProgressionEntry {
@@ -87,6 +88,7 @@ export interface ObservationProgression {
   reportedOnsetAt: string | null;
   reportedFrequency: string | null;
   history: ProgressionEntry[];
+  statusConflictsAt: string[];
   discomfort: ScoreComparison;
   dailyFunctioning: ScoreComparison;
 }
@@ -99,6 +101,7 @@ export interface HistoricalPattern {
   firstObservedAt: string;
   latestObservedAt: string;
   daysSinceFirstObservation: number;
+  observationIds: string[];
   unresolvedObservationIds: string[];
   discomfort: ScoreComparison;
   dailyFunctioning: ScoreComparison;
@@ -150,5 +153,55 @@ export interface ConsultationReport {
     patterns: HistoricalPattern[];
     observations: ObservationProgression[];
   }>;
+  timeline: TimelineEvent[];
   questionsForHealthcareProfessional: string[];
+}
+
+export interface TimelineEvent extends ProgressionEntry {
+  observationId: string;
+  bodyRegion: string;
+  symptom: string;
+}
+
+export interface BodyMapIndicator {
+  bodyRegion: string;
+  recordedCount: number;
+  resolvedCount: number;
+  unresolvedCount: number;
+  observationsWithStatusConflicts: number;
+  latestRecordedAt: string;
+  reportedTrend: ReportedTrend | null;
+}
+
+export interface FunctionalTrend extends ScoreComparison {
+  firstPeriod: string | null;
+  latestPeriod: string | null;
+  populatedPeriods: number;
+}
+
+export type WellnessReference =
+  | { source: 'wellness' | 'observation'; id: string }
+  | { source: 'check-in'; id: string; observationId: string };
+
+export interface SnapshotOptions {
+  granularity?: Granularity;
+  consultation?: ConsultationOptions;
+}
+
+export interface LongitudinalSnapshot {
+  source: 'patient-reported';
+  asOf: string;
+  dashboard: {
+    granularity: Granularity;
+    periods: AnalyticsPoint[];
+    functionalTrends: Record<WellnessMetric, FunctionalTrend>;
+    followUpCompletion: FollowUpCompletion;
+  };
+  bodyMap: BodyMapIndicator[];
+  timeline: TimelineEvent[];
+  recurring: HistoricalPattern[];
+  followUps: ObservationProgression[];
+  reminders: OrganizedReminders;
+  consultationReport: ConsultationReport;
+  wellnessSources: Record<string, WellnessReference[]>;
 }

@@ -16,7 +16,7 @@ test('all entry points handle empty input and reject invalid cutoff dates', () =
   assert.deepEqual(aggregateLongevity(empty, 'weekly', asOf), []);
   assert.deepEqual(generateConsultationReport(empty, asOf), {
     source: 'patient-reported', asOf: '2026-12-12T18:00:00.000Z',
-    selectedBodyRegions: [], regions: [], questionsForHealthcareProfessional: [],
+    selectedBodyRegions: [], regions: [], timeline: [], questionsForHealthcareProfessional: [],
   });
   assert.deepEqual(organizeFollowUps([], asOf), { upcoming: [], due: [], completed: [], cancelled: [] });
   assert.deepEqual(calculateFollowUpCompletion([], asOf), {

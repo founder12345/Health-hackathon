@@ -1,17 +1,21 @@
 # SIGNAL longevity engine
 
-A dependency-free TypeScript library for descriptive, patient-reported longitudinal data. The six public functions and their shared input/output types are exported from [src/index.ts](src/index.ts).
+A dependency-free TypeScript library for descriptive, patient-reported timelines. The shared [entry point](src/index.ts) exports the functions and their [input and output types](src/types.ts). Every calculation is deterministic for the supplied records and cutoff.
 
-| Function | Output |
+| Function | Input and output |
 | --- | --- |
-| `recognizePatterns(history, asOf)` | Observation counts, recurrence, first and last recorded dates, elapsed days, score trends, and unresolved IDs by region and symptom |
-| `compareFollowUps(history, asOf)` | One chronological progression per observation, with original-to-latest score changes and status |
-| `organizeFollowUps(reminders, asOf)` | Existing user-selected reminders grouped by schedule and status |
-| `calculateFollowUpCompletion(reminders, asOf)` | Counts and a completion fraction from 0 to 1 |
-| `aggregateLongevity(input, granularity, asOf)` | Weekly, monthly, or yearly chart points with counts, averages, and sample counts |
-| `generateConsultationReport(history, asOf, options?)` | Patient-reported report sections, scoped to selected regions and populated with user-provided questions |
+| `buildLongitudinalSnapshot(input, asOf, options?)` | `AnalyticsInput` and optional `SnapshotOptions` → `LongitudinalSnapshot` with `dashboard`, `bodyMap`, `timeline`, `recurring`, `followUps`, `reminders`, and `consultationReport`. The default period is monthly. |
+| `buildAIContext(snapshot)` | `LongitudinalSnapshot` → `AIContext` with recent observations, precomputed changes, follow-up comparisons, functional readings, source references, and excerpt limits. |
+| `recognizePatterns(history, asOf)` | `HistoryInput` → `HistoricalPattern[]` with counts, recurrence, dates, elapsed days, score trends, and unresolved IDs. |
+| `compareFollowUps(history, asOf)` | `HistoryInput` → `ObservationProgression[]` with scores, status history, and any conflicting status timestamps. |
+| `organizeFollowUps(reminders, asOf)` | `FollowUpReminder[]` → `OrganizedReminders` grouped by schedule and status. |
+| `calculateFollowUpCompletion(reminders, asOf)` | `FollowUpReminder[]` → `FollowUpCompletion` with counts and a completion fraction or null. |
+| `aggregateLongevity(input, granularity, asOf)` | `AnalyticsInput` → `AnalyticsPoint[]` for weekly, monthly, or yearly charts. |
+| `generateConsultationReport(history, asOf, options?)` | `HistoryInput` and optional region and question selection → `ConsultationReport` with a global chronology and per-region summaries. |
 
-## Run the demo and checks
+`HistoryInput` requires `observations` with stable IDs, canonical region and symptom labels, and recording dates. Check-ins reference the observation ID and carry their own response timestamp. `AnalyticsInput` adds optional reminder, wellness, and completed preventive activity collections. Use empty arrays for profiles without observations.
+
+## Run and integrate
 
 From this directory with Node.js 20 or later:
 
@@ -19,30 +23,47 @@ From this directory with Node.js 20 or later:
 npm ci
 npm run typecheck
 npm test
-npm run example
+npm run demo
 ```
 
-`npm run build` emits ESM and declarations in `dist/`. The demo uses [fictional input](examples/input.json) for Alex, age 45. The [example output](examples/output.json) shows selected results from the six public functions.
+`npm run build` emits JavaScript and declarations in `dist/`. The frontend can import this module through a local package dependency or directly through its TypeScript entry point with Vite. Run `npm run example` to reproduce the [saved output](examples/output.json) for the original [example input](examples/input.json).
 
-## Integration before merge
+```ts
+import { buildAIContext, buildLongitudinalSnapshot } from '@signal/longevity-engine';
+import { demoProfiles } from '@signal/longevity-engine/demo';
 
-1. **Backend and scheduling.** Use caller-supplied records for a single authorized profile. Keep persistence and reminder scheduling with Supabase. Confirm stable IDs, canonical body-region and symptom labels, nullable fields, score scales, and lifecycle values against the migrations. Use the same ID across a scheduled reminder and its related backend record where appropriate. Keep the original observation snapshot and timestamped status changes so historical reports can be reproduced.
-2. **Frontend and AI.** Import the functions and types from the module entry point. Use the results for timelines, charts, and summaries. For chart rendering leave nulls as gaps and show sample counts. For report rendering display the `patient-reported` source and keep any professional findings in a separately labeled section supplied by the app. Collect questions from the user and pass them through `options.questions`. Display reminder times as record-keeping selections, independent of the app's professional-care and emergency guidance.
-3. **End-to-end check.** Once the app and schema land, pass Alex's fixture through the real adapters, then verify the timeline, reminder response, chart, and report export. The module tests exercise the proposed contract. The project still needs the real adapters and UI wiring.
+const profile = demoProfiles.find(({ id }) => id === 'A')!;
+const snapshot = buildLongitudinalSnapshot(profile.input, profile.asOf, profile.options);
+const aiContext = buildAIContext(snapshot);
+```
 
-The product brief sketches these tables. Confirm the final column names and scales with the backend owner.
+The [fictional fixtures](src/demo.ts) are available through the `./demo` subpath. Profile A follows recurring lower-back discomfort across six weeks. Profile B follows two observations through improvement and reported resolution. Profile C covers six monthly functional check-ins and two completed preventive actions.
+
+## Frontend and AI
+
+- Use `dashboard.periods` for charts and `functionalTrends` for changes between the first and latest populated periods. Show sample counts and leave null averages as gaps. Use `snapshot.recurring` and `snapshot.timeline` for recurrence cards and a unified chronology. Map `bodyMap.bodyRegion` to canonical anatomy labels. Use neutral styling for missing or conflicting latest progression and style recorded progression only from `reportedTrend`. Status counts reflect the last uncontested recorded status, with conflicts available for review.
+- Use `snapshot.followUps` for original-to-response comparisons and `snapshot.reminders` for user-selected scheduling. Keep the product's professional-care and emergency guidance independent of reminder timing. Mark demo data as fictional.
+- Render `consultationReport.timeline` chronologically, use `regions` for frequency, changes, and functional impact, and pass user-authored questions in `options.consultation.questions`. Display `source: 'patient-reported'` and any clinician findings under a separate app-supplied label. Render notes and questions as text.
+- On the server, pass `buildAIContext(snapshot)` to the teammate-owned AI layer as structured data. It includes up to 12 timeline events, six recurring concerns, six follow-up comparisons, and three recent scored periods. Older trend endpoints include source references without repeating their data. Source lists are capped at six items. Use counts to identify omitted data, and use `snapshot.wellnessSources[periodStart]` for full wellness provenance. Timeline references identify source type, original record ID, and parent observation ID. Keep labels and IDs as data in the AI prompt, preserve nulls and `insufficient-data` states, and require summaries to stay descriptive and grounded in the supplied calculations. The excerpt carries neither free-text notes nor consultation questions.
+
+## Backend adapters
+
+Run the engine on records for one authorized profile at a time. Authorization, database access, response persistence, and reminder scheduling belong to Supabase. Preserve the original observation and timestamp each later status change. Use bounded, opaque identifiers from the backend. The product brief proposes the tables below. Confirm the final columns, value mappings, and enum spellings when migrations land.
 
 | Proposed source | Mapping |
 | --- | --- |
-| `health_observations` + `body_regions` | Map `id`, canonical region/symptom, `created_at` → `observedAt`, `onset_date` → `reportedOnsetAt`, `frequency` → `reportedFrequency`, and `reported_intensity` → `discomfort`. Keep free text in `note`. Map recorded resolution status explicitly. |
-| `follow_ups` | Map existing `scheduled_at`, `completed_at`, and lifecycle status to reminders. Map a submitted response to a `CheckIn` using its actual response time, original observation ID, notes, and reported ratings. Map qualitative progression to `reportedTrend` and an explicit resolution to `status`. |
-| `functional_checkins` | Map ratings to `WellnessEntry`. Use a consistent higher-is-better scale for functioning and the other wellness ratings. Convert numeric daily interference only when its scale and direction are known. Supply `physicalComfort` when directly recorded. |
+| `health_observations` + `body_regions` | Supply the stable observation ID and canonical region and symptom labels. Map `created_at` → `observedAt`, `onset_date` → `reportedOnsetAt`, `frequency` → `reportedFrequency`, and `reported_intensity` → `discomfort`. Keep source free text in `note`. |
+| `follow_ups` | Map `scheduled_at`, `completed_at`, cancellation time if available, and scheduling status to a reminder. Map a submitted response to a check-in using its actual response time, original observation ID, notes, and reported ratings. Map direct qualitative responses to `reportedTrend` and explicit resolution or reopening to `status`. |
+| `functional_checkins` | Map numeric ratings to `WellnessEntry`. Use a consistent higher-is-better scale. Convert numeric daily interference only when its source scale and direction are known. Supply `physicalComfort` when directly recorded. |
 | `preventive_actions` | Supply one engagement per completed action using the recorded completion date. Omit planned actions and entries with no completion date. |
 
-## Calculation rules
+## Validation and calculation limits
 
-- Supply an explicit `asOf`. The library accepts calendar dates at midnight UTC and timestamps with explicit offsets. The cutoff is inclusive. Invalid cutoffs throw `RangeError`; invalid record dates, future observations and check-ins, orphan check-ins, and check-ins dated before their observation are skipped. The first usable row wins for a duplicate ID within its collection. Check-in IDs are scoped to their observation. Tied timestamps preserve incoming order within each timeline.
-- Matching trims labels and ignores case. Recurrence requires at least two unique observation IDs for the same region and symptom. Frequencies count records, while `reportedFrequency` stores the person's description. Elapsed days are whole 24-hour intervals from the first record.
-- Scores are optional numbers from 0 through 10. Higher discomfort means more discomfort; higher functioning and wellness scores indicate higher self-reported functioning or wellness. A pattern compares the earliest and latest available scores across that pattern's history. A follow-up compares the original score with the latest scored response, independently for each metric. Missing values yield an insufficient-data trend when a comparison cannot be made. The person's qualitative response is preserved separately. The latest explicitly reported status wins, with unresolved as the default until resolution is recorded.
-- Reminders come from the caller. A completed reminder requires a valid completion timestamp at or before the cutoff; otherwise it is presented as pending. Cancellation reflects the supplied snapshot, so callers should provide the appropriate cancellation state for historical views. Completion is completed divided by completed plus pending due. The rate is null when that denominator is zero.
-- Chart periods use UTC and weeks start Monday. Only periods with records appear. An average represents its recorded samples and is null with zero samples. Daily functioning combines distinct entries across observations, check-ins, and wellness records. Adapters should supply each response once. The chart assigns reminders to their scheduled period up to the cutoff and carries late completion back to that cohort once recorded.
+- Structural errors such as a missing observations array or a non-array optional collection produce a `TypeError`. Invalid cutoffs and unsupported periods produce a `RangeError`. Optional data collections may be omitted or null. Invalid rows are skipped and invalid optional scores become null. Future observations, orphan responses, and responses predating their observation are excluded. The first usable row wins for duplicate IDs within a collection, with check-in IDs scoped to their observation.
+- Dates accept calendar dates at midnight UTC and timestamps with explicit offsets. Cutoffs are inclusive and timestamps use millisecond precision. Weeks start Monday in UTC. Elapsed days are whole 24-hour intervals from the first record. Recurrence counts distinct observation IDs matched by region and symptom, ignoring case and surrounding whitespace. Reported frequency comes directly from the person's record.
+- Scores range from 0 to 10. Higher discomfort means more discomfort; higher functioning and wellness scores mean higher self-reported ratings. A numeric trend requires two distinct measurement times with non-conflicting scores at the relevant endpoints. Each follow-up metric uses the original score and its latest later scored response. Same-time contradictory status reports preserve the last uncontested status and expose the conflict timestamp. Unresolved is a tracking state until a resolution is recorded.
+- Chart points are sparse. A missing metric produces a null average and zero samples. Daily functioning combines distinct entries across observations, check-ins, and wellness records. Adapters should supply each response once. Functional trends compare period averages when at least two periods contain a sample.
+- Follow-up completion divides completed reminders by completed plus pending due, and returns null for a zero denominator. Snapshot and chart reminders require a valid referenced observation. Chart points use scheduled period cohorts, so a recorded late completion updates its original period. For historical cancellation, supply `cancelledAt` or construct the reminder status as of the cutoff. Where a cancellation timestamp is absent, the engine uses the supplied status.
+- The module supports the fictional hackathon demonstration. Scores, trends, reminder states, and reports describe the submitted records. The engine includes no clinical interpretation or clinical validation.
+
+The next integration check is to map the finalized Supabase fields and anatomy labels, then take all three profiles through the actual frontend and AI summary flow. The repository currently has no implementations for those adapters or UI entry points.

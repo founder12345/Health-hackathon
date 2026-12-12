@@ -5,6 +5,9 @@ import { askEliasAbout } from '../assistant/bridge';
 import './body-map.css';
 
 /** 3D body map: tap where it hurts, the area turns soft red and its pain types appear. */
+const MODELS = { male: '/models/body.glb', female: '/models/body-female.glb' } as const;
+type ModelKey = keyof typeof MODELS;
+
 export function BodyMap() {
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<BodyViewerHandle | null>(null);
@@ -14,16 +17,25 @@ export function BodyMap() {
   const [hover, setHover] = useState<Selection | null>(null);
   const [view, setView] = useState<'front' | 'back'>('front');
   const [picked, setPicked] = useState<string[]>([]);
+  const [model, setModel] = useState<ModelKey>('male');
+  const selRef = useRef<Selection | null>(null);
+  const viewRef = useRef<'front' | 'back'>('front');
 
   useEffect(() => {
     let cancelled = false;
+    setStatus('loading');
     const debugRegions = new URLSearchParams(location.search).has('regions');
     import('./bodyScene')
       .then(({ createBodyViewer }) => {
         if (cancelled || !host.current) return;
         viewer.current = createBodyViewer(host.current, {
           debugRegions,
-          onReady: () => setStatus('ready'),
+          modelUrl: MODELS[model],
+          initialView: viewRef.current,
+          onReady: () => {
+            setStatus('ready');
+            viewer.current?.select(selRef.current);
+          },
           onError: () => setStatus('error'),
           onSelect: (sel) => {
             choose(sel);
@@ -41,15 +53,17 @@ export function BodyMap() {
       viewer.current?.dispose();
       viewer.current = null;
     };
-  }, []);
+  }, [model]);
 
   function choose(sel: Selection | null) {
+    selRef.current = sel;
     setSelection(sel);
     setPicked([]);
     viewer.current?.select(sel);
   }
 
   function switchView(v: 'front' | 'back') {
+    viewRef.current = v;
     setView(v);
     viewer.current?.setView(v);
   }
@@ -73,6 +87,10 @@ export function BodyMap() {
             {status === 'loading' ? 'Loading the body model…' : '3D is unavailable on this device — use the list below.'}
           </div>
         )}
+        <div className="bm-toolbar bm-toolbar--right" role="group" aria-label="Body">
+          <button className={model === 'male' ? 'on' : ''} aria-pressed={model === 'male'} onClick={() => setModel('male')}>Male</button>
+          <button className={model === 'female' ? 'on' : ''} aria-pressed={model === 'female'} onClick={() => setModel('female')}>Female</button>
+        </div>
         <div className="bm-toolbar" role="group" aria-label="View">
           <button className={view === 'front' ? 'on' : ''} onClick={() => switchView('front')}>Front</button>
           <button className={view === 'back' ? 'on' : ''} onClick={() => switchView('back')}>Back</button>

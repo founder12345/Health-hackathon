@@ -12,8 +12,11 @@ Holographic 3D body: drag to turn, tap where it hurts → the area turns soft re
 ## Model
 `app/public/models/body.glb` — 70k triangles, Draco-compressed, **141 kB**. Generated from the reference image with Hunyuan3D-2.1, cleaned and decimated in Blender (source `.blend` kept outside the repo). Decoder in `app/public/draco/`.
 
+## Female model
+`app/public/models/body-female.glb` — 69k triangles, **124 kB**. Reference image generated with FLUX (modest anatomy mannequin), mesh with Hunyuan3D-2.1; in Blender: floor removed, chest and pelvis details smoothed, buttocks reduced (~50 % of the protrusion). Switch with the **Male / Female** toggle.
+
 ## Regions
-Computed at load from landmarks measured on the mesh (neck = narrowest slice, crotch = leg split, armpit = arm separation…), so a different body model works without re-painting. Debug colours: add `?regions` to the URL.
+Computed at load from landmarks measured on the mesh (neck = narrowest slice, crotch = leg split, armpit = arm separation…), so a different body model works without re-painting. Hands resting on the thighs are found from the wrist position, and isolated specks are cleaned by a neighbour-majority pass. Debug colours: add `?regions` to the URL.
 Left / right are the person's sides (their left appears on the viewer's right from the front).
 
 ## Use

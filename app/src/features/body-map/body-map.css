@@ -55,6 +55,7 @@
   border: 1px solid rgba(140, 200, 255, 0.14);
   backdrop-filter: blur(8px);
 }
+.bm-toolbar--right { left: auto; right: 16px; }
 .bm-toolbar button {
   border: 0;
   border-radius: 9px;

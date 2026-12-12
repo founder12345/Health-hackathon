@@ -20,6 +20,7 @@ export interface BodyViewerOptions {
   onReady?: () => void;
   onError?: (err: unknown) => void;
   debugRegions?: boolean;
+  initialView?: 'front' | 'back';
 }
 
 export interface BodyViewerHandle {
@@ -215,11 +216,17 @@ function classify(geo: THREE.BufferGeometry): { ids: Float32Array; lm: Landmarks
     if (pos_.length >= 2) legL[b] = pos_[0].max;
     if (neg.length >= 2) legR[b] = -neg[0].min;
   }
+  // bridge only short gaps between slices where the hand is seen apart from the leg;
+  // where the hand rests on the thigh, the surface stays "thigh" (never the reverse)
   const fill = (arr: Float32Array) => {
-    let last = NaN;
-    for (let b = kB; b <= b0; b++) if (Number.isNaN(arr[b])) arr[b] = last; else last = arr[b];
-    last = NaN;
-    for (let b = b0; b >= kB; b--) if (Number.isNaN(arr[b])) arr[b] = last; else last = arr[b];
+    let prev = -1;
+    for (let b = kB; b <= b0; b++) {
+      if (Number.isNaN(arr[b])) continue;
+      if (prev >= 0 && b - prev > 1 && b - prev <= 5) {
+        for (let k = prev + 1; k < b; k++) arr[k] = arr[prev] + ((arr[b] - arr[prev]) * (k - prev)) / (b - prev);
+      }
+      prev = b;
+    }
   };
   fill(legL);
   fill(legR);
@@ -238,6 +245,13 @@ function classify(geo: THREE.BufferGeometry): { ids: Float32Array; lm: Landmarks
 
 
   const sjL = new THREE.Vector3(lm.torsoHalf + 0.012 * H, lm.shoulderY - 0.03 * H, 0);
+  const sj = new THREE.Vector3();
+  /** Distance from the shoulder joint, as a fraction of height (an arm + hand is ~0.44). */
+  const armReach = (p: THREE.Vector3) => {
+    sj.copy(sjL);
+    sj.x *= Math.sign(p.x) || 1;
+    return p.distanceTo(sj) / H;
+  };
   const v = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
@@ -245,10 +259,8 @@ function classify(geo: THREE.BufferGeometry): { ids: Float32Array; lm: Landmarks
     const side: Side = x > 0 ? 'left' : 'right';
     let key: string;
     if (y > lm.chin) key = 'head';
-    else if (isArm(x, y) && y < lm.neckBase + 0.02 * H) {
-      const sj = sjL.clone();
-      sj.x *= Math.sign(x) || 1;
-      const d = v.distanceTo(sj) / H;
+    else if (isArm(x, y) && y < lm.neckBase + 0.02 * H && armReach(v) < 0.43) {
+      const d = armReach(v);
       if (d < 0.082) key = 'shoulder';
       else if (d < 0.16) key = 'upperArm';
       else if (d < 0.195) key = 'elbow';
@@ -267,7 +279,59 @@ function classify(geo: THREE.BufferGeometry): { ids: Float32Array; lm: Landmarks
     else key = 'foot';
     ids[i] = encode(key, PAIRED.has(key) ? side : 'center');
   }
+
+  // second pass — hands resting on the thighs: everything just below the wrist,
+  // close to it and not further in than the wrist itself, is hand
+  for (const sideSign of [1, -1]) {
+    const side: Side = sideSign > 0 ? 'left' : 'right';
+    const fore = encode('forearm', side);
+    const w = new THREE.Vector3();
+    let n = 0;
+    for (let i = 0; i < pos.count; i++) {
+      if (ids[i] !== fore) continue;
+      v.fromBufferAttribute(pos, i);
+      const r = armReach(v);
+      if (r > 0.272 && r < 0.292) { w.add(v); n++; }
+    }
+    if (n < 10) continue;
+    w.divideScalar(n);
+    const hand = encode('hand', side);
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      if (Math.sign(v.x) !== sideSign || v.y > w.y + 0.005 * H) continue;
+      if (v.distanceTo(w) < 0.095 * H && Math.abs(v.x) > Math.abs(w.x) - 0.016 * H) ids[i] = hand;
+      // stray "hand" bits far from the wrist on the leg are thigh
+      else if (ids[i] === hand && v.y < lm.crotch && v.distanceTo(w) > 0.1 * H) ids[i] = encode('thigh', side);
+    }
+  }
+  despeckle(geo, ids);
   return { ids, lm };
+}
+
+/** Remove isolated islands of a region: each vertex takes its neighbours' majority. */
+function despeckle(geo: THREE.BufferGeometry, ids: Float32Array, passes = 3) {
+  const index = geo.index;
+  if (!index) return;
+  const n = ids.length;
+  const nb: number[][] = Array.from({ length: n }, () => []);
+  for (let t = 0; t < index.count; t += 3) {
+    const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2);
+    nb[a].push(b, c); nb[b].push(a, c); nb[c].push(a, b);
+  }
+  const count = new Map<number, number>();
+  for (let p = 0; p < passes; p++) {
+    const next = ids.slice();
+    for (let i = 0; i < n; i++) {
+      const list = nb[i];
+      if (!list.length) continue;
+      count.clear();
+      for (const j of list) count.set(ids[j], (count.get(ids[j]) ?? 0) + 1);
+      let best = ids[i], bestN = count.get(ids[i]) ?? 0;
+      for (const [id, k] of count) if (k > bestN) { best = id; bestN = k; }
+      if (best !== ids[i] && bestN > list.length * 0.6) next[i] = best;
+    }
+    ids.set(next);
+  }
 }
 
 /* ------------------------------------------------------------- shader */
@@ -314,13 +378,13 @@ const frag = /* glsl */ `
     float fres = pow(1.0 - facing, 2.4);
 
     // muscle fibres: soft streaks running along the body, stretched vertically
-    vec2 q = vec2((vObj.x + vObj.z * 0.7) / uH * 150.0, vObj.y / uH * 20.0);
+    vec2 q = vec2((vObj.x + vObj.z * 0.7) / uH * 260.0, vObj.y / uH * 30.0);
     float fib = noise(q) * 0.65 + noise(q * vec2(2.3, 1.7) + 7.0) * 0.35;
     fib = smoothstep(0.3, 0.8, fib);
 
     // fake key light (view space) to model the muscle forms
     float diff = clamp(dot(n, normalize(vec3(-0.35, 0.55, 0.75))), 0.0, 1.0);
-    vec3 muscle = vec3(0.70, 0.38, 0.26) * (0.35 + 0.8 * diff) * (0.82 + 0.3 * fib);
+    vec3 muscle = vec3(0.70, 0.38, 0.26) * (0.35 + 0.8 * diff) * (0.91 + 0.14 * fib);
     vec3 deepBlue = vec3(0.04, 0.19, 0.42);
     vec3 rim = vec3(0.50, 0.86, 1.0);
     vec3 col = mix(muscle, deepBlue, 0.3 + 0.55 * smoothstep(0.05, 0.8, fres));
@@ -471,7 +535,7 @@ export function createBodyViewer(container: HTMLElement, opts: BodyViewerOptions
       body.name = 'Body';
       scene.add(body);
       floor.scale.setScalar(H * 0.55);
-      camera.position.set(0, H * 0.55, 4);
+      camera.position.set(0, H * 0.55, opts.initialView === 'back' ? -4 : 4);
       resize();
       opts.onReady?.();
     },

@@ -14,7 +14,7 @@ A holographic 3D human body (blue fresnel rim, warm muscle fibres, slow scan lin
 | `src/features/body-map/regions.ts` | `src/features/body-map/` | Regions and their pain descriptors (text can be translated, ids must stay) |
 | `src/features/body-map/body-map.css` | `src/features/body-map/` | Self-contained styles (prefixed `.bm-`, no Tailwind needed) |
 | `src/features/assistant/bridge.ts` | `src/features/assistant/` | "Ask Élias about this" → fires a `elias:ask` window event. Keep it even without Élias (the button then does nothing) |
-| `public/models/body.glb` | `public/models/` | Male model, Draco, 141 kB |
+| `public/models/body.glb` | `public/models/` | Male model, Draco, 141 kB (loaded as `body.glb?v=2`: bump `?v=` when a model changes) |
 | `public/models/body-female.glb` | `public/models/` | Female model, Draco, 124 kB |
 | `public/draco/*` (3 files) | `public/draco/` | Draco decoder, served at `/draco/` |
 

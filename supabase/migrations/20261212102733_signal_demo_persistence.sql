@@ -52,6 +52,8 @@ as $$
 declare
   owner_id uuid := auth.uid();
   current_revision integer;
+  initialized_profile uuid;
+  payload_hash text;
   preferences jsonb;
   rows jsonb;
   target text;
@@ -75,14 +77,25 @@ begin
   end loop;
 
   -- Claim a new demo account only if it has no profile or existing health data.
-  insert into public.profiles (id) values (owner_id) on conflict (id) do nothing;
+  insert into public.profiles (id) values (owner_id) on conflict (id) do nothing
+    returning id into initialized_profile;
   select p.preferences into preferences from public.profiles p where id = owner_id for update;
   current_revision := coalesce((preferences->>'signal_demo_revision')::integer, 0);
-  if preferences->>'signal_demo_request' = request_id::text then return current_revision; end if;
+  payload_hash := encode(sha256(convert_to(demo::text, 'UTF8')), 'hex');
+  if preferences->>'signal_demo_request' = request_id::text then
+    if expected_revision = current_revision - 1
+       and preferences->>'signal_demo_payload_hash' = payload_hash then
+      return current_revision;
+    end if;
+    raise exception 'Demo request does not match the saved revision and payload' using errcode = 'PT409';
+  end if;
   if current_revision <> expected_revision then
     raise exception 'Demo revision changed' using errcode = 'PT409';
   end if;
   if current_revision = 0 then
+    if initialized_profile is null then
+      raise exception 'Existing profile cannot be claimed by a demo' using errcode = '42501';
+    end if;
     foreach target in array tables loop
       execute format('select to_jsonb(exists(select 1 from public.%I where user_id = $1))', target) into rows using owner_id;
       if rows = 'true'::jsonb then
@@ -111,6 +124,7 @@ begin
   update public.profiles p set display_name = left(demo->>'display_name', 100),
     preferences = p.preferences || jsonb_build_object(
       'signal_demo_revision', current_revision + 1, 'signal_demo_request', request_id,
+      'signal_demo_payload_hash', payload_hash,
       'signal_demo_questions', demo->'questions', 'signal_demo_clock', demo->'clock_offset'
     ) where id = owner_id;
   return current_revision + 1;

@@ -32,15 +32,51 @@ try {
   if (remote) {
     await button('Generate AI summary').click()
     await present(page.getByText('AI unavailable · Descriptive summary', { exact: true }))
+
+    let summaryRequests = 0
+    const aiFixture = '**/functions/v1/summarize'
+    await page.route(aiFixture, async (route) => {
+      summaryRequests++
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        json: { source: 'ai', revision: route.request().postDataJSON().revision, summary: 'Fictional provider fixture.' },
+      })
+    })
+    await button('Generate AI summary').click()
+    await present(page.getByText('Fictional provider fixture.', { exact: true }))
+    await go('reports')
+    await button('Generate AI summary').click()
+    await present(page.getByText('Fictional provider fixture.', { exact: true }))
+    assert.equal(summaryRequests, 1)
+    await page.unroute(aiFixture)
   } else {
     await present(page.getByText('AI unavailable · Descriptive summary', { exact: true }))
+    await go('settings')
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'invalid-demo.json', mimeType: 'application/json', buffer: Buffer.from('{"version":1,"isDemo":true,"observations":[null]}'),
+    })
+    await present(page.getByText('Import failed', { exact: true }))
+    await go()
+    await present(page.getByRole('heading', { name: /Good .*Alex/ }))
   }
 
   await go('body')
   await page.getByRole('button', { name: /^Lower back/ }).click()
   await present(page.getByRole('heading', { name: 'Lower back', exact: true }))
-  await page.getByRole('button', { name: /^Add observation$/ }).click()
+  const launch = button('Add observation')
   const modal = page.getByRole('dialog')
+  await launch.focus()
+  await page.keyboard.press('Enter')
+  await present(modal)
+  await page.keyboard.press('Tab')
+  assert.equal(await modal.getByRole('button', { name: 'Close', exact: true }).evaluate((el) => el === document.activeElement), true)
+  await page.keyboard.press('Shift+Tab')
+  assert.equal(await button('None of these — continue', modal).evaluate((el) => el === document.activeElement), true)
+  await page.keyboard.press('Escape')
+  await modal.waitFor({ state: 'hidden' })
+  assert.equal(await launch.evaluate((el) => el === document.activeElement), true)
+  await launch.click()
   await button('None of these — continue', modal).click()
   assert.equal(await button('Continue', modal).isDisabled(), true)
   await button('Ache', modal).click()
@@ -131,6 +167,16 @@ try {
     await present(page.getByRole('heading', { name: /Good .*Alex/ }))
   }
   assert.deepEqual(errors, [])
+  if (process.env.SIGNAL_TEST_PRODUCTION === 'true') {
+    const fresh = await browser.newPage()
+    await fresh.route('**/assets/Reports-*.js', (route) => route.abort())
+    await fresh.goto(base)
+    await present(fresh.getByRole('heading', { name: /Good .*Alex/ }))
+    await fresh.getByRole('link', { name: 'Reports', exact: true }).click()
+    await present(fresh.getByRole('heading', { name: 'This screen is unavailable' }))
+    await fresh.getByRole('link', { name: 'Overview', exact: true }).click()
+    await present(fresh.getByRole('heading', { name: /Good .*Alex/ }))
+  }
   console.log(`Browser journey passed (${remote ? 'Supabase' : 'browser storage'}), including refresh, print, mobile, and scoped reset.`)
 } finally {
   await browser.close()

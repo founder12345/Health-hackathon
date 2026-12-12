@@ -10,6 +10,7 @@ AI-powered longevity platform: an interactive body map that becomes a living, lo
 | The product brief (source of truth) | [docs/product/BRIEF.md](docs/product/BRIEF.md) |
 | Who does what, which branch | [docs/team/ROLES.md](docs/team/ROLES.md) |
 | What's been done | [docs/team/PROGRESS.md](docs/team/PROGRESS.md) |
+| Release status and test evidence | [docs/team/READINESS.md](docs/team/READINESS.md) |
 | Why we chose X | [docs/decisions/](docs/decisions/) |
 | Frontend code | [app/](app/) |
 | Longitudinal engine and integration contract | [app/longevity-engine/](app/longevity-engine/) |

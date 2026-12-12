@@ -16,12 +16,12 @@ export function SummaryCard({ full = false }: { full?: boolean }) {
   const canRequest = aiEnabled && storage.status !== 'local'
   useEffect(() => {
     if (!request || !canRequest || storage.status !== 'saved' || storage.dirty) return
-    const controller = new AbortController()
-    requestAISummary(storage.revision, controller.signal).then(
-      (summary) => { if (!controller.signal.aborted) setResponse({ revision: storage.revision, request, summary }) },
-      () => { if (!controller.signal.aborted) setResponse({ revision: storage.revision, request, summary: null }) },
+    let stale = false
+    requestAISummary(storage.revision).then(
+      (summary) => { if (!stale) setResponse({ revision: storage.revision, request, summary }) },
+      () => { if (!stale) setResponse({ revision: storage.revision, request, summary: null }) },
     )
-    return () => controller.abort()
+    return () => { stale = true }
   }, [request, canRequest, storage.status, storage.dirty, storage.revision])
   const current = !storage.dirty && response?.revision === storage.revision && response.request === request ? response : undefined
   const aiSummary = canRequest ? current?.summary : null

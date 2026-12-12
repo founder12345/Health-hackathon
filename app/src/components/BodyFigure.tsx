@@ -58,6 +58,20 @@ export function useRegionStatus(observations: HealthObservation[]) {
   }, [observations])
 }
 
+export function BodyMapLegend() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-navy-500">
+      {(Object.keys(STATUS_META) as ObservationStatus[]).map((s) => (
+        <span key={s} className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_META[s].fill, boxShadow: `inset 0 0 0 1px ${STATUS_META[s].stroke}` }} />
+          {STATUS_META[s].label}
+        </span>
+      ))}
+      <span className="text-navy-400">Colours show your reported progress, not medical severity.</span>
+    </div>
+  )
+}
+
 interface Props {
   view: BodyView
   status: Record<string, ObservationStatus>

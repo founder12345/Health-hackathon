@@ -95,18 +95,44 @@ export function Chip({ selected, onClick, children, className }: { selected?: bo
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose }, [onClose])
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
+    const dialog = ref.current
+    if (!open || !dialog) return
+    const opener = document.activeElement
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    ref.current?.focus()
+    dialog.focus()
+
+    const onKey = (event: KeyboardEvent) => {
+      const dialogs = document.querySelectorAll('[data-signal-dialog]')
+      if (dialogs[dialogs.length - 1] !== dialog) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        close.current()
+      }
+      if (event.key !== 'Tab') return
+      const available = [...dialog.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]',
+      )].filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0)
+      const active = document.activeElement
+      const index = active instanceof HTMLElement ? available.indexOf(active) : -1
+      if (index < 0 || (event.shiftKey ? index === 0 : index === available.length - 1)) {
+        event.preventDefault()
+        const target = (event.shiftKey ? available.at(-1) : available[0]) ?? dialog
+        target.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
+      document.body.style.overflow = previousOverflow
+      if (opener instanceof HTMLElement && opener.isConnected &&
+          (document.activeElement === document.body || dialog.contains(document.activeElement))) opener.focus()
     }
-  }, [open, onClose])
+  }, [open])
   if (!open) return null
   return (
     <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-navy-950/30 backdrop-blur-[2px] sm:items-center sm:p-6" onMouseDown={onClose}>
@@ -114,6 +140,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         ref={ref}
         tabIndex={-1}
         role="dialog"
+        data-signal-dialog
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}

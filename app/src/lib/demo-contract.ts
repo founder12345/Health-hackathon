@@ -1,3 +1,4 @@
+import { isFictionalDemo } from './demo-validation.ts'
 import type { AppState, FollowUp, HealthObservation } from './types.ts'
 
 export function encodeDemo(state: AppState) {
@@ -44,7 +45,13 @@ export function decodeDemo(value: unknown): { revision: number; state: AppState 
     throw new Error('Invalid demo snapshot')
   }
   const notesByObservation = new Map<string, HealthObservation['notes']>()
+  const observationIds = new Set(data.observations.map((row) => row?.id))
+  const noteIds = new Set<string>()
   for (const row of data.notes) {
+    if (!row || !observationIds.has(row.observation_id) || noteIds.has(row.id)) {
+      throw new Error('Invalid demo snapshot records')
+    }
+    noteIds.add(row.id)
     const notes = notesByObservation.get(row.observation_id) ?? []
     notes.push({ id: row.id, createdAt: row.created_at, text: row.text })
     notesByObservation.set(row.observation_id, notes)
@@ -63,11 +70,11 @@ export function decodeDemo(value: unknown): { revision: number; state: AppState 
     intensity: row.reported_intensity ?? undefined, progression: row.progression ?? undefined,
     functionalImpact: row.functional_impact ?? undefined, notes: row.notes ?? undefined, status: row.status,
   }))
-  return {
+  const snapshot = {
     revision: data.revision,
     state: {
       version: 1, profile: { displayName: data.display_name ?? '' }, isDemo: true,
-      clockOffsetDays: data.clock_offset, reportQuestions: data.questions.filter((value) => typeof value === 'string'),
+      clockOffsetDays: data.clock_offset, reportQuestions: data.questions,
       observations, followUps,
       checkins: data.checkins.map((row) => ({
         id: row.id, createdAt: row.created_at, mobility: row.mobility_rating, energy: row.energy_rating,
@@ -82,4 +89,6 @@ export function decodeDemo(value: unknown): { revision: number; state: AppState 
       })),
     },
   }
+  if (!isFictionalDemo(snapshot.state)) throw new Error('Invalid demo snapshot records')
+  return { revision: snapshot.revision, state: snapshot.state }
 }

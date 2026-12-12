@@ -2,7 +2,8 @@ import { Database, Download, FlaskConical, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Button, Card, Field, inputCls, Modal, PageHeader, SectionTitle } from '../components/ui'
 import { SAFETY_LINE } from '../lib/safety'
-import { isLocalDemo, useStore } from '../lib/store'
+import { isFictionalDemo } from '../lib/demo-validation'
+import { useStore } from '../lib/store'
 
 export function Settings() {
   const { state, dispatch, notify, storage } = useStore()
@@ -23,11 +24,11 @@ export function Settings() {
   const importData = async (file: File) => {
     try {
       const parsed: unknown = JSON.parse(await file.text())
-      if (!isLocalDemo(parsed)) throw new Error('bad file')
+      if (!isFictionalDemo(parsed)) throw new Error('bad file')
       dispatch({ type: 'IMPORT', state: parsed })
       notify('Records imported')
     } catch {
-      notify('Import failed', 'That file is not a SIGNAL export.')
+      notify('Import failed', 'Choose a valid fictional SIGNAL export. Your current demo is still here.')
     }
   }
 
@@ -53,7 +54,11 @@ export function Settings() {
             {local && <Button onClick={() => fileRef.current?.click()}>
               <Upload size={16} /> Import fictional demo
             </Button>}
-            <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
+            <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => {
+              const file = e.currentTarget.files?.[0]
+              e.currentTarget.value = ''
+              if (file) void importData(file)
+            }} />
             <Button variant="ghost" className="text-alert-600" onClick={() => setConfirm(true)}>
               <Trash2 size={16} /> Delete all records
             </Button>

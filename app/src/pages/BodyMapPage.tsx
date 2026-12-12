@@ -1,28 +1,14 @@
 import { List, PersonStanding, Plus, RefreshCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BodyFigure, useRegionStatus } from '../components/BodyFigure'
+import { BodyFigure, BodyMapLegend, useRegionStatus } from '../components/BodyFigure'
 import { CheckInFlow } from '../components/CheckInFlow'
 import { ObservationDetail, ObservationRow } from '../components/Observation'
-import { Button, Card, cx, Empty, Modal, PageHeader, STATUS_META, StatusPill } from '../components/ui'
+import { Button, Card, cx, Empty, Modal, PageHeader, StatusPill } from '../components/ui'
 import { discomfortText } from '../lib/longitudinal'
 import { REGIONS, regionById } from '../lib/regions'
 import { useStore } from '../lib/store'
 import type { BodyView, HealthObservation, ObservationStatus, Side } from '../lib/types'
-
-export function Legend() {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-navy-500">
-      {(Object.keys(STATUS_META) as ObservationStatus[]).map((s) => (
-        <span key={s} className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ background: STATUS_META[s].fill, boxShadow: `inset 0 0 0 1px ${STATUS_META[s].stroke}` }} />
-          {STATUS_META[s].label}
-        </span>
-      ))}
-      <span className="text-navy-400">Colours show your reported progress, not medical severity.</span>
-    </div>
-  )
-}
 
 export function BodyMapPage() {
   const { snapshot, mappedObservations } = useStore()
@@ -93,7 +79,7 @@ export function BodyMapPage() {
               <div className="mx-auto mt-2 flex max-w-[360px] justify-center">
                 <BodyFigure key={view} view={view} status={status} selected={selected} onSelect={select} className="animate-fade-up h-[440px] w-full max-w-[300px] sm:h-[600px]" />
               </div>
-              <Legend />
+              <BodyMapLegend />
             </>
           ) : (
             <RegionList status={status} selected={selected?.regionId} onSelect={(id) => select(id, 'center')} />

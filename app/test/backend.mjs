@@ -13,7 +13,7 @@ async function createSession() {
   const api = client()
   const { data, error } = await api.auth.signInAnonymously()
   assert.equal(error, null)
-  return { api, token: data.session.access_token }
+  return { api, token: data.session.access_token, userId: data.user.id }
 }
 
 const [a, b] = await Promise.all([createSession(), createSession()])
@@ -26,6 +26,12 @@ const first = await a.api.rpc('save_signal_demo', payload)
 assert.equal(first.error, null)
 assert.equal(first.data, 1)
 assert.equal((await a.api.rpc('save_signal_demo', payload)).data, 1)
+const reusedId = await a.api.rpc('save_signal_demo', { ...payload, demo: { ...fixture, display_name: 'Changed fictional name' } })
+assert.equal(reusedId.error.code, 'PT409')
+const existing = await createSession()
+assert.equal((await existing.api.from('profiles').insert({ id: existing.userId, display_name: 'Unrelated profile' })).error, null)
+assert.equal((await existing.api.rpc('save_signal_demo', { ...payload, request_id: randomUUID() })).error.code, '42501')
+assert.equal((await existing.api.from('profiles').select('display_name').single()).data.display_name, 'Unrelated profile')
 const stored = await a.api.rpc('read_signal_demo')
 assert.equal(stored.error, null)
 assert.equal(stored.data.observations.length, fixture.observations.length)
@@ -58,6 +64,13 @@ assert.equal(restored.data.follow_ups.filter((row) => row.status === 'completed'
 const edge = `${url}/functions/v1/summarize`
 assert.equal((await fetch(edge, { method: 'OPTIONS' })).status, 204)
 assert.equal((await fetch(edge, { method: 'POST' })).status, 401)
+const edgeHeaders = { authorization: `Bearer ${a.token}`, 'content-type': 'application/json' }
+for (const body of [JSON.stringify({ revision: 2, note: 'Unexpected field' }), ' '.repeat(1025), '{']) {
+  assert.equal((await fetch(edge, { method: 'POST', headers: edgeHeaders, body })).status, 400)
+}
+assert.equal((await fetch(edge, { method: 'POST', headers: edgeHeaders, body: new ReadableStream({
+  start(controller) { controller.enqueue(new TextEncoder().encode(' '.repeat(1025))); controller.close() },
+}), duplex: 'half' })).status, 400)
 assert.equal((await fetch(edge, {
   method: 'POST', headers: { authorization: `Bearer ${a.token}`, 'content-type': 'application/json' },
   body: JSON.stringify({ revision: 1 }),

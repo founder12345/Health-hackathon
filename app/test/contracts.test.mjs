@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decodeDemo, encodeDemo } from '../src/lib/demo-contract.ts'
+import { isFictionalDemo } from '../src/lib/demo-validation.ts'
 import { mapObservations, reportFor, snapshotFor, summaryFor, toAnalyticsInput } from '../src/lib/longitudinal.ts'
 
 const observation = {
@@ -74,4 +75,36 @@ test('calendar labels keep their date across local timezones and missing dates r
   assert.equal(formatDate('2026-10-19'), '19 Oct 2026')
   assert.equal(formatDate(''), 'Date unavailable')
   assert.equal(relativeDays('', now), 'date unavailable')
+})
+
+test('demo imports and API decoding reject malformed nested records and broken references', () => {
+  assert.equal(isFictionalDemo(state), true)
+  assert.equal(isFictionalDemo({ ...state, isDemo: false }), false)
+  assert.equal(isFictionalDemo({ ...state, observations: [observation, observation] }), false)
+  assert.equal(isFictionalDemo({ ...state, followUps: [{ ...fulfilled, observationId: 'missing' }] }), false)
+  assert.equal(isFictionalDemo({ ...state, followUps: [{ ...fulfilled, completedAt: '2026-02-31' }] }), false)
+  assert.equal(isFictionalDemo({ ...state, checkins: [{ ...state.checkins[0], activity: '5' }] }), false)
+  const payload = encodeDemo(state)
+  assert.throws(() => decodeDemo({
+    ...payload, revision: 1, notes: [{ ...payload.notes[0], created_at: 'invalid' }],
+  }), /Invalid demo snapshot records/)
+  assert.throws(() => decodeDemo({
+    ...payload, revision: 1, questions: [5],
+  }), /Invalid demo snapshot records/)
+  assert.throws(() => decodeDemo({
+    ...payload, revision: 1, follow_ups: [{ ...payload.follow_ups[0], completed_at: null }],
+  }), /Invalid demo snapshot records/)
+})
+
+test('legacy status inference ignores conflicting latest responses in either order', () => {
+  const current = { ...observation, updatedAt: '2026-10-22T15:00:00Z' }
+  const contrary = { ...fulfilled, id: 'f2', progression: 'improved', completedAt: '2026-10-21T17:00:00+02:00' }
+  const left = snapshotFor({ ...state, observations: [current], followUps: [fulfilled, contrary] }, now)
+  const right = snapshotFor({ ...state, observations: [current], followUps: [contrary, fulfilled] }, now)
+  assert.equal(left.followUps[0].status, 'unresolved')
+  assert.equal(right.followUps[0].status, left.followUps[0].status)
+  assert.deepEqual(right.followUps[0].statusConflictsAt, ['2026-10-21T15:00:00.000Z'])
+  const explicit = snapshotFor({ ...state, observations: [{ ...current, statusRecordedAt: current.updatedAt }],
+    followUps: [contrary, fulfilled] }, now)
+  assert.equal(explicit.followUps[0].status, 'resolved')
 })

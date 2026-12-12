@@ -2,6 +2,7 @@ import {
   buildAIContext, buildLongitudinalSnapshot, generateConsultationReport,
   type AnalyticsInput, type Granularity, type LongitudinalSnapshot, type ScoreComparison,
 } from '../../longevity-engine/src/index.ts'
+import { timestamp } from '../../longevity-engine/src/records.ts'
 import type { AppState, HealthObservation, Progression, Trend } from './types.ts'
 
 const responseTrend: Record<Exclude<Progression, 'resolved'>, Trend> = {
@@ -14,18 +15,27 @@ export const toCheckinScale = (value: number) => value / 2.5 + 1
 
 export function toAnalyticsInput(state: AppState): AnalyticsInput {
   const responses = state.followUps.filter((row) => row.status === 'completed' && row.completedAt)
-  const latestStatus = new Map<string, NonNullable<typeof responses[number]['progression']>>()
-  for (const response of [...responses].sort((a, b) => Date.parse(a.completedAt!) - Date.parse(b.completedAt!))) {
-    if (response.progression) latestStatus.set(response.observationId, response.progression)
+  const observationTimes = new Map(state.observations.map((row) => [row.id, timestamp(row.createdAt)]))
+  const latestStatus = new Map<string, { time: number; resolved: boolean; conflicting: boolean }>()
+  for (const response of responses) {
+    const time = timestamp(response.completedAt)
+    const observed = observationTimes.get(response.observationId)
+    if (!response.progression || time === null || observed == null || time < observed) continue
+    const resolved = response.progression === 'resolved'
+    const latest = latestStatus.get(response.observationId)
+    if (!latest || time > latest.time) latestStatus.set(response.observationId, { time, resolved, conflicting: false })
+    else if (time === latest.time && latest.resolved !== resolved) latest.conflicting = true
   }
   return {
     observations: state.observations.map((row) => {
       const current = row.status === 'resolved' ? 'resolved' : 'unresolved'
       const latest = latestStatus.get(row.id)
-      const recordedStatusAt = row.statusRecordedAt ?? (
-        latest && (latest === 'resolved') === (current === 'resolved') ? undefined
-          : current === 'resolved' || latest === 'resolved' ? row.updatedAt : undefined
-      )
+      const updated = timestamp(row.updatedAt)
+      const inferredStatusAt = !latest
+        ? current === 'resolved' ? row.updatedAt : undefined
+        : !latest.conflicting && updated !== null && updated > latest.time && latest.resolved !== (current === 'resolved')
+          ? row.updatedAt : undefined
+      const recordedStatusAt = row.statusRecordedAt ?? inferredStatusAt
       return {
         id: row.id, bodyRegion: row.regionId, symptom: row.sensation, observedAt: row.createdAt,
         discomfort: row.intensity, reportedOnsetAt: row.onsetDate, reportedFrequency: row.frequency,

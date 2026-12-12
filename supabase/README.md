@@ -10,7 +10,7 @@ For a hosted demonstration, use a dedicated Supabase project approved by the tea
 
 ## Persistence and access
 
-The app creates a dedicated anonymous session and writes normalized fictional demo rows in a single transaction using the existing RLS-protected tables. Each save requires the expected revision and a unique request ID. A retry of the latest successful request returns its recorded revision. A stale revision returns an HTTP 409 conflict and leaves stored records intact. Resets only affect the demo session making the request. The backend refuses to initialize a demo over existing records owned by that identity.
+The app creates a dedicated anonymous session and writes normalized fictional demo rows in a single transaction using the existing RLS-protected tables. Each save requires the expected revision and a unique request ID. A retry of the latest successful request returns its recorded revision only when the expected revision and payload match. A stale revision returns an HTTP 409 conflict and leaves stored records intact. Resets only affect the demo session making the request. The backend refuses to initialize a demo over existing records owned by that identity.
 
 The new composite foreign keys protect new or changed notes and follow-ups. For an existing environment, the database owner should verify the legacy rows before validating those constraints. The snapshot RPC fits the small hackathon fixture and caps collection sizes and payload bytes. Its access checks use the authenticated caller's identity and anonymous-session claim. Demo data remains fictional in both storage modes.
 
@@ -18,4 +18,4 @@ The new composite foreign keys protect new or changed notes and follow-ups. For 
 
 The existing `summarize` Edge Function verifies the user's token with Supabase Auth, reads that session's current revision under RLS, and computes the shared longitudinal context. The optional provider selects from a catalog of statements built from those calculations. The response renders the selected verified statements. The client handles an unavailable provider or unexpected response by displaying a labeled deterministic summary.
 
-The server requires `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` for live AI. Never add those to frontend settings. The app sends only the saved revision to the function. The summary request does not accept a client-supplied patient history or clinical instruction.
+The server requires `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` for live AI. See [the server environment example](functions/.env.example). Never add those to frontend settings. The app sends only the saved revision to the function. The summary request does not accept a client-supplied patient history or clinical instruction.

@@ -1,10 +1,9 @@
-// Local-first data store. For the hackathon, all records live in the browser
-// (localStorage) and are synthetic. The action shapes map 1:1 to the Supabase
-// tables so the persistence layer can be swapped without touching the UI.
+// Fictional demo state shared by browser storage and optional Supabase persistence.
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
 import { addDays, DAY } from './dates'
 import { demoBackendEnabled } from './demo-api'
 import { useDemoStorage } from './demo-storage'
+import { isFictionalDemo } from './demo-validation'
 import { mapObservations, snapshotFor } from './longitudinal'
 import { buildDemoState, buildEmptyState } from './seed'
 import type {
@@ -182,25 +181,6 @@ function reducer(state: AppState, action: Action): AppState {
   }
 }
 
-export function isLocalDemo(value: unknown): value is AppState {
-  const state = value as AppState | null
-  return Boolean(state?.version === 1 && state.isDemo === true && typeof state.profile?.displayName === 'string' &&
-    Number.isInteger(state.clockOffsetDays) && state.clockOffsetDays >= 0 && state.clockOffsetDays <= 3650 &&
-    Array.isArray(state.observations) && state.observations.every((row) => row && typeof row.id === 'string' &&
-      typeof row.regionId === 'string' && typeof row.sensation === 'string' && typeof row.description === 'string' &&
-      Number.isFinite(Date.parse(row.createdAt)) && Number.isFinite(Date.parse(row.updatedAt)) &&
-      typeof row.onsetDate === 'string' && Number.isInteger(row.intensity) && row.intensity >= 0 && row.intensity <= 10 &&
-      ['active', 'improving', 'resolved'].includes(row.status) &&
-      Array.isArray(row.notes) && row.notes.every((note) => note && typeof note.text === 'string' && Number.isFinite(Date.parse(note.createdAt))) &&
-      Array.isArray(row.routineChanges) && row.routineChanges.every((entry) => typeof entry === 'string')) &&
-    [state.followUps, state.checkins, state.preventive, state.consultations].every((rows) =>
-      Array.isArray(rows) && rows.every((row) => row && typeof row.id === 'string')) &&
-    state.followUps.every((row) => Number.isFinite(Date.parse(row.scheduledAt))) &&
-    state.checkins.every((row) => Number.isFinite(Date.parse(row.createdAt))) &&
-    state.consultations.every((row) => Array.isArray(row.observationIds) && Number.isFinite(Date.parse(row.date))) &&
-    Array.isArray(state.reportQuestions) && state.reportQuestions.every((row) => typeof row === 'string'))
-}
-
 function loadInitial(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY)
@@ -209,7 +189,7 @@ function loadInitial(): AppState {
       if (parsed && parsed.version === 1 && parsed.isDemo === false && Array.isArray(parsed.observations) && parsed.observations.length === 0) {
         return { ...buildEmptyState(), isDemo: true }
       }
-      if (isLocalDemo(parsed)) return parsed
+      if (isFictionalDemo(parsed)) return parsed
     }
   } catch {
     /* storage unavailable — fall back to demo data in memory */

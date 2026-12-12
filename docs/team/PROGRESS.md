@@ -12,3 +12,4 @@
 | 2026-12-12 | Claude Code (Dastan) | 3D body map: Hunyuan3D model (141 kB Draco), auto regions, hologram shader, pain types panel, Ask Élias bridge; live on signal-elias.web.app; decision 002 |
 | 2026-12-12 | Claude Code (Dastan) | Female body model (124 kB, modest, smaller glutes) + Male/Female toggle; region detection hardened (hands on thighs, despeckle) |
 | 2026-12-12 | Claude Code (Dastan) | Male model made modest (smoothed genitals, smaller glutes); per-triangle regions with clean borders + outline on the selected area; redeployed |
+| 2026-12-12 | Claude Code (Dastan) | Selection drawn as a smooth contour (surface-blurred mask, no staircase edges); body-map CLAUDE-INTEGRATION.md + teammate package |

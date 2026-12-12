@@ -19,7 +19,7 @@ export interface FaceRegions {
   outline(id: number): void;
 }
 
-export function buildFaceRegions(src: THREE.BufferGeometry, ids: Float32Array, passes = 6, vertexPasses = 5, maskPasses = 3): FaceRegions {
+export function buildFaceRegions(src: THREE.BufferGeometry, ids: Float32Array, passes = 6, vertexPasses = 5, blur = 0.022): FaceRegions {
   const index = src.index ? (src.index.array as ArrayLike<number>) : Array.from({ length: src.attributes.position.count }, (_, i) => i);
   const triCount = Math.floor(index.length / 3);
   const vCount = src.attributes.position.count;
@@ -119,27 +119,62 @@ export function buildFaceRegions(src: THREE.BufferGeometry, ids: Float32Array, p
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
 
-  // mask = share of the vertex's triangles inside the region, then a few Laplacian
-  // passes: its 0.5 iso-line is a smooth curve the shader draws as the border.
+  // spatial grid over the source vertices (for a geometric blur of the mask)
+  const bb = new THREE.Box3().setFromBufferAttribute(pos);
+  const H = bb.max.y - bb.min.y || 1;
+  const rad = H * blur;
+  const cell = rad;
+  const gx = (x: number) => Math.floor((x - bb.min.x) / cell);
+  const gy = (y: number) => Math.floor((y - bb.min.y) / cell);
+  const gz = (z: number) => Math.floor((z - bb.min.z) / cell);
+  const grid = new Map<number, number[]>();
+  const key = (i: number, j: number, k: number) => (i * 1024 + j) * 1024 + k;
+  for (let v = 0; v < vCount; v++) {
+    const kk = key(gx(pos.getX(v)), gy(pos.getY(v)), gz(pos.getZ(v)));
+    let b = grid.get(kk);
+    if (!b) grid.set(kk, (b = []));
+    b.push(v);
+  }
+
+  // mask = share of the vertex's triangles inside the region, blurred over a small
+  // sphere (same-facing surface only): its 0.5 iso-line is a smooth curve that the
+  // shader draws as the red area's border.
+  const m0 = new Float32Array(vCount);
   const m = new Float32Array(vCount);
-  const tmp = new Float32Array(vCount);
+  const r2 = rad * rad;
   const outline = (id: number) => {
     if (id < 0) { M.fill(0); maskAttr.needsUpdate = true; return; }
+    let lo = Infinity, hi = -Infinity;
     for (let v = 0; v < vCount; v++) {
       let inside = 0;
       const s0 = incStart[v], s1 = incStart[v + 1];
       for (let j = s0; j < s1; j++) if (faceIds[inc[j]] === id) inside++;
-      m[v] = s1 > s0 ? inside / (s1 - s0) : 0;
+      m0[v] = s1 > s0 ? inside / (s1 - s0) : 0;
+      if (m0[v] > 0) { const y = pos.getY(v); if (y < lo) lo = y; if (y > hi) hi = y; }
     }
-    for (let pass = 0; pass < maskPasses; pass++) {
-      for (let v = 0; v < vCount; v++) {
-        const r = ring[v];
-        if (!r.length) { tmp[v] = m[v]; continue; }
-        let sum = 0;
-        for (const u of r) sum += m[u];
-        tmp[v] = 0.5 * m[v] + 0.5 * (sum / r.length);
-      }
-      m.set(tmp);
+    m.fill(0);
+    for (let v = 0; v < vCount; v++) {
+      const y = pos.getY(v);
+      if (y < lo - rad || y > hi + rad) continue; // far from the region
+      const x = pos.getX(v), z = pos.getZ(v);
+      const nx = nor.getX(v), ny = nor.getY(v), nz = nor.getZ(v);
+      const ci = gx(x), cj = gy(y), ck = gz(z);
+      let sw = 0, sm = 0;
+      for (let i = ci - 1; i <= ci + 1; i++)
+        for (let j = cj - 1; j <= cj + 1; j++)
+          for (let k = ck - 1; k <= ck + 1; k++) {
+            const b = grid.get(key(i, j, k));
+            if (!b) continue;
+            for (const u of b) {
+              const dx = pos.getX(u) - x, dy = pos.getY(u) - y, dz = pos.getZ(u) - z;
+              const d2 = dx * dx + dy * dy + dz * dz;
+              if (d2 >= r2) continue;
+              if (nx * nor.getX(u) + ny * nor.getY(u) + nz * nor.getZ(u) < 0.2) continue;
+              const w = 1 - d2 / r2;
+              sw += w * w; sm += w * w * m0[u];
+            }
+          }
+      m[v] = sw > 0 ? sm / sw : m0[v];
     }
     for (let i = 0; i < triCount * 3; i++) M[i] = m[index[i]];
     maskAttr.needsUpdate = true;

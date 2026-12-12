@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:agent": "tsc -b && vite build -c vite.agent.config.ts",
+    "deploy:agent": "npm run build:agent && firebase deploy --only hosting:signal-elias"
   },
   "dependencies": {
     "react": "^19.0.0",

@@ -7,3 +7,4 @@
 | 2026-12-12 | Claude Code (Dastan) | Repo reorganised into docs/ app/ supabase/ design/ scripts/ with READMEs |
 | 2026-12-12 | Claude Code (Dastan) | App base (Vite React TS) + Élias 3D corner assistant with chat, emergency guard, local answers; decision 001 |
 | 2026-12-12 | Claude Code (Dastan) | Élias refined: widget 104×132 px, friendlier face (bigger warm eyes, relaxed lids, smile, warm frames), shorter neck |
+| 2026-12-12 | Claude Code (Dastan) | Élias share page deployed: https://signal-elias.web.app (agent only) |

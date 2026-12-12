@@ -12,9 +12,9 @@ const WELCOME: ChatMessage = {
 };
 
 /** Élias lives in the bottom-right corner: a 3D bust that opens a chat panel. */
-export function AssistantWidget() {
-  const [open, setOpen] = useState(false);
-  const [greeting, setGreeting] = useState(true);
+export function AssistantWidget({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [greeting, setGreeting] = useState(!defaultOpen);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);

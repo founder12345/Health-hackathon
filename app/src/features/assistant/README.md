@@ -30,3 +30,11 @@ Without the variable, a local non-diagnostic knowledge base answers (demo always
 
 ## Budget
 Widget size: 104 × 132 px (92 × 116 on phones). Élias chunk: ~530 kB min / ~140 kB gzip (three.js included), loaded after first paint. ~45k triangles, 30 fps cap, paused when hidden or offscreen, pixel ratio ≤ 2.
+
+## Share page
+Standalone page with Élias only: **https://signal-elias.web.app** (Firebase project `overnight-hack`, site `signal-elias`).
+
+```powershell
+npm run deploy:agent
+```
+Entry: `app/agent.html` → `src/agent-main.tsx` (chat open on arrival), config `vite.agent.config.ts`, output `dist-agent/`.

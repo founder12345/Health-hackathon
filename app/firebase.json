@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "signal-elias",
+    "public": "dist-agent",
+    "ignore": ["firebase.json", "**/.*"],
+    "rewrites": [{ "source": "**", "destination": "/agent.html" }],
+    "headers": [
+      { "source": "/assets/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    ]
+  }
+}

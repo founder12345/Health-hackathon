@@ -12,6 +12,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { PAIRED, type Selection, type Side } from './regions';
+import { buildFaceRegions, type FaceRegions } from './faceRegions';
 
 export interface BodyViewerOptions {
   modelUrl?: string;
@@ -338,6 +339,8 @@ function despeckle(geo: THREE.BufferGeometry, ids: Float32Array, passes = 3) {
 
 const vert = /* glsl */ `
   attribute float region;
+  attribute float mask;
+  varying float vMask;
   varying vec3 vN;
   varying vec3 vV;
   varying vec3 vObj;
@@ -348,6 +351,7 @@ const vert = /* glsl */ `
     vV = normalize(-mv.xyz);
     vObj = position;
     vRegion = region;
+    vMask = mask;
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -362,6 +366,7 @@ const frag = /* glsl */ `
   varying vec3 vV;
   varying vec3 vObj;
   flat varying float vRegion;
+  varying float vMask;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) {
@@ -397,15 +402,20 @@ const frag = /* glsl */ `
 
     float alpha = 0.5 + 0.45 * fres + fib * 0.05;
 
-    bool sel = abs(vRegion - uSel) < 0.5;
-    bool hov = abs(vRegion - uHover) < 0.5;
-    if (hov && !sel) { col = mix(col, vec3(0.75, 0.92, 1.0), 0.28); alpha = max(alpha, 0.8); }
-    if (sel) {
+    // selection: smooth contour of the region mask (cuts through triangles, no staircase)
+    float sw = max(fwidth(vMask), 1e-4);
+    float selK = uSel >= 0.0 ? smoothstep(0.5 - sw * 0.75, 0.5 + sw * 0.75, vMask) : 0.0;
+    float line = uSel >= 0.0 ? 1.0 - smoothstep(sw * 0.6, sw * 1.8, abs(vMask - 0.5)) : 0.0;
+    bool hov = abs(vRegion - uHover) < 0.5 && abs(vRegion - uSel) >= 0.5;
+    if (hov && selK < 0.01) { col = mix(col, vec3(0.75, 0.92, 1.0), 0.28); alpha = max(alpha, 0.8); }
+    if (selK > 0.0) {
       float pulse = 0.5 + 0.5 * sin(uTime * 3.0);
       vec3 red = vec3(1.0, 0.42, 0.40);
-      col = mix(col, red, 0.36 + 0.08 * pulse) + red * fres * 0.45;
-      alpha = max(alpha, 0.7);
+      col = mix(col, mix(col, red, 0.36 + 0.08 * pulse) + red * fres * 0.45, selK);
+      alpha = mix(alpha, max(alpha, 0.7), selK);
     }
+    col = mix(col, vec3(1.0, 0.80, 0.76), line * 0.85);
+    alpha = max(alpha, line * 0.95);
     if (uDebug > 0.5) { col = debugColor(vRegion); alpha = 1.0; }
     gl_FragColor = vec4(col, alpha);
     #include <colorspace_fragment>
@@ -478,6 +488,7 @@ export function createBodyViewer(container: HTMLElement, opts: BodyViewerOptions
 
   let body: THREE.Mesh | null = null;
   let ids: Float32Array | null = null;
+  let faces: FaceRegions | null = null;
   let H = 1.8;
   let disposed = false;
 
@@ -527,11 +538,13 @@ export function createBodyViewer(container: HTMLElement, opts: BodyViewerOptions
       geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
       if (!geo.attributes.normal) geo.computeVertexNormals();
       const result = classify(geo);
-      ids = result.ids;
       H = result.lm.H;
-      geo.setAttribute('region', new THREE.BufferAttribute(ids, 1));
+      // one region per triangle, smoothed borders, outline support
+      faces = buildFaceRegions(geo, result.ids);
+      ids = faces.vertexIds;
+      geo.dispose();
       uniforms.uH.value = H;
-      body = new THREE.Mesh(geo, material);
+      body = new THREE.Mesh(faces.geometry, material);
       body.name = 'Body';
       scene.add(body);
       floor.scale.setScalar(H * 0.55);
@@ -624,6 +637,7 @@ export function createBodyViewer(container: HTMLElement, opts: BodyViewerOptions
   const handle: BodyViewerHandle = {
     select(sel) {
       uniforms.uSel.value = sel ? encode(sel.key, sel.side) : -1;
+      faces?.outline(sel ? encode(sel.key, sel.side) : -1);
     },
     setView(view) {
       targetAzimuth = view === 'front' ? 0 : Math.PI;

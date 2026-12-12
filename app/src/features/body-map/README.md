@@ -6,6 +6,7 @@ Holographic 3D body: drag to turn, tap where it hurts → the area turns soft re
 |---|---|
 | `BodyMap.tsx` | Viewer + side panel (pain types, urgent notes, accessible region list) |
 | `bodyScene.ts` | three.js viewer: loads the model, classifies vertices into regions, hologram shader, picking |
+| `faceRegions.ts` | One region per triangle (smoothed borders, un-indexed geometry) + outline of the selected region |
 | `regions.ts` | Regions (BRIEF §5A) and their pain descriptors — descriptors only, never diagnoses |
 | `body-map.css` | Styles |
 
@@ -16,7 +17,7 @@ Holographic 3D body: drag to turn, tap where it hurts → the area turns soft re
 `app/public/models/body-female.glb` — 69k triangles, **124 kB**. Reference image generated with FLUX (modest anatomy mannequin), mesh with Hunyuan3D-2.1; in Blender: floor removed, chest and pelvis details smoothed, buttocks reduced (~50 % of the protrusion). Switch with the **Male / Female** toggle.
 
 ## Regions
-Computed at load from landmarks measured on the mesh (neck = narrowest slice, crotch = leg split, armpit = arm separation…), so a different body model works without re-painting. Hands resting on the thighs are found from the wrist position, and isolated specks are cleaned by a neighbour-majority pass. Debug colours: add `?regions` to the URL.
+Computed at load from landmarks measured on the mesh (neck = narrowest slice, crotch = leg split, armpit = arm separation…), so a different body model works without re-painting. Hands resting on the thighs are found from the wrist position, and isolated specks are cleaned by a neighbour-majority pass. Vertex ids are then turned into per-triangle regions with smoothed borders (`faceRegions.ts`), and the selected region gets a thin outline. Debug colours: add `?regions` to the URL.
 Left / right are the person's sides (their left appears on the viewer's right from the front).
 
 ## Use

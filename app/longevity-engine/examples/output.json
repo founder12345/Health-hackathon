@@ -1,0 +1,131 @@
+{
+  "persona": {
+    "name": "Alex",
+    "age": 45,
+    "fictional": true
+  },
+  "asOf": "2026-12-12T18:00:00Z",
+  "firstPattern": {
+    "bodyRegion": "Lower back",
+    "symptom": "Discomfort",
+    "observationCount": 2,
+    "isRecurring": true,
+    "firstObservedAt": "2026-11-25T00:00:00.000Z",
+    "latestObservedAt": "2026-12-07T00:00:00.000Z",
+    "daysSinceFirstObservation": 17,
+    "unresolvedObservationIds": [
+      "obs-2"
+    ],
+    "discomfort": {
+      "baseline": 6,
+      "latest": 5,
+      "change": -1,
+      "trend": "improving"
+    },
+    "dailyFunctioning": {
+      "baseline": 5,
+      "latest": 6,
+      "change": 1,
+      "trend": "improving"
+    }
+  },
+  "ongoingObservation": {
+    "observationId": "obs-2",
+    "bodyRegion": "Lower back",
+    "symptom": "Discomfort",
+    "status": "unresolved",
+    "reportedOnsetAt": null,
+    "reportedFrequency": null,
+    "history": [
+      {
+        "source": "observation",
+        "id": "obs-2",
+        "recordedAt": "2026-12-07T00:00:00.000Z",
+        "discomfort": 4,
+        "dailyFunctioning": 7,
+        "reportedStatus": null,
+        "reportedTrend": null,
+        "note": "Noticed it while sitting through a meeting."
+      },
+      {
+        "source": "check-in",
+        "id": "check-3",
+        "recordedAt": "2026-12-10T00:00:00.000Z",
+        "discomfort": 5,
+        "dailyFunctioning": 6,
+        "reportedStatus": null,
+        "reportedTrend": "worsening",
+        "note": null
+      }
+    ],
+    "discomfort": {
+      "baseline": 4,
+      "latest": 5,
+      "change": 1,
+      "trend": "worsening"
+    },
+    "dailyFunctioning": {
+      "baseline": 7,
+      "latest": 6,
+      "change": -1,
+      "trend": "worsening"
+    }
+  },
+  "nextReminder": {
+    "id": "rem-3",
+    "observationId": "obs-3",
+    "scheduledFor": "2026-12-15T00:00:00.000Z",
+    "status": "pending",
+    "completedAt": null
+  },
+  "completion": {
+    "completedCount": 1,
+    "dueCount": 1,
+    "upcomingCount": 1,
+    "cancelledCount": 0,
+    "completionRate": 0.5
+  },
+  "december": {
+    "periodStart": "2026-12-01",
+    "wellness": {
+      "mobility": {
+        "average": 6,
+        "sampleCount": 1
+      },
+      "energy": {
+        "average": 5,
+        "sampleCount": 1
+      },
+      "sleepQuality": {
+        "average": null,
+        "sampleCount": 0
+      },
+      "physicalComfort": {
+        "average": 6,
+        "sampleCount": 1
+      },
+      "dailyFunctioning": {
+        "average": 7.333333333333333,
+        "sampleCount": 3
+      }
+    },
+    "observationCount": 2,
+    "checkInCount": 2,
+    "preventiveEngagementCount": 1,
+    "followUps": {
+      "completedCount": 0,
+      "dueCount": 1,
+      "cancelledCount": 0,
+      "completionRate": 0
+    }
+  },
+  "consultationReportHeader": {
+    "source": "patient-reported",
+    "selectedBodyRegions": [
+      "Lower back"
+    ],
+    "questionsForHealthcareProfessional": [
+      "What details about these episodes would be helpful to record before my next appointment?"
+    ]
+  }
+}

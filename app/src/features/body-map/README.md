@@ -1,0 +1,24 @@
+# Body map — 3D, interactive (Member 2)
+
+Holographic 3D body: drag to turn, tap where it hurts → the area turns soft red and the kinds of discomfort people describe there appear. "Ask Élias about this" sends the selection to the assistant.
+
+| File | Role |
+|---|---|
+| `BodyMap.tsx` | Viewer + side panel (pain types, urgent notes, accessible region list) |
+| `bodyScene.ts` | three.js viewer: loads the model, classifies vertices into regions, hologram shader, picking |
+| `regions.ts` | Regions (BRIEF §5A) and their pain descriptors — descriptors only, never diagnoses |
+| `body-map.css` | Styles |
+
+## Model
+`app/public/models/body.glb` — 70k triangles, Draco-compressed, **141 kB**. Generated from the reference image with Hunyuan3D-2.1, cleaned and decimated in Blender (source `.blend` kept outside the repo). Decoder in `app/public/draco/`.
+
+## Regions
+Computed at load from landmarks measured on the mesh (neck = narrowest slice, crotch = leg split, armpit = arm separation…), so a different body model works without re-painting. Debug colours: add `?regions` to the URL.
+Left / right are the person's sides (their left appears on the viewer's right from the front).
+
+## Use
+```tsx
+import { BodyMap } from './features/body-map/BodyMap';
+<BodyMap />
+```
+Live: https://signal-elias.web.app

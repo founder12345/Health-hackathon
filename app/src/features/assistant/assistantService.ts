@@ -20,6 +20,7 @@ const EMERGENCY = [
 
 export function isEmergency(text: string) {
   const t = text.toLowerCase();
+  if (/chest|poitrine|thorax/.test(t) && /pain|pressure|tight|sharp|stabbing|burning|douleur|serr/.test(t)) return true;
   return EMERGENCY.some((k) => t.includes(k));
 }
 
@@ -38,6 +39,12 @@ interface Topic {
 }
 
 const TOPICS: Topic[] = [
+  {
+    keys: ['what should i note', 'what should i write', 'noter'],
+    text:
+      'Good idea to write it down. Note: when it started, how strong it is (0–10), whether it is constant or comes and goes, what makes it better or worse, and how it affects your day (sleep, work, walking). ' +
+      'Add it as an observation on that area, and schedule a follow-up so you can see how it changes. If it persists, worsens or worries you, talk to a healthcare professional.',
+  },
   {
     keys: ['back', 'lumbar', 'dos'],
     text:

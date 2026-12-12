@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { EliasAvatar } from './EliasAvatar';
 import { askElias, isEmergency, type ChatMessage } from './assistantService';
 import type { EliasMood } from './eliasScene';
+import { ELIAS_ASK_EVENT } from './bridge';
 import './assistant.css';
 
 const SUGGESTIONS = ['How do I log back pain?', 'How do follow-ups work?', 'Help me prepare for my doctor'];
@@ -38,6 +39,18 @@ export function AssistantWidget({ defaultOpen = false }: { defaultOpen?: boolean
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const sendRef = useRef<(text: string) => void>(() => {});
+  useEffect(() => {
+    const onAsk = (e: Event) => {
+      const q = (e as CustomEvent<string>).detail;
+      setOpen(true);
+      setGreeting(false);
+      if (q) sendRef.current(q);
+    };
+    window.addEventListener(ELIAS_ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ELIAS_ASK_EVENT, onAsk);
+  }, []);
+
   useEffect(() => {
     if (busy) return;
     if (input.trim()) setMood('listening');
@@ -58,6 +71,8 @@ export function AssistantWidget({ defaultOpen = false }: { defaultOpen?: boolean
     setMood('speaking');
     setTimeout(() => setMood('idle'), 2600);
   }
+
+  sendRef.current = (text: string) => void send(text);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

@@ -9,3 +9,4 @@
 | 2026-12-12 | Claude Code (Dastan) | Élias refined: widget 104×132 px, friendlier face (bigger warm eyes, relaxed lids, smile, warm frames), shorter neck |
 | 2026-12-12 | Claude Code (Dastan) | Élias share page deployed: https://signal-elias.web.app (agent only) |
 | 2026-12-12 | Claude Code (Dastan) | Softer eyes (matte, small glint, relaxed lids); CLAUDE-INTEGRATION.md + preview for teammates; share page redeployed |
+| 2026-12-12 | Claude Code (Dastan) | 3D body map: Hunyuan3D model (141 kB Draco), auto regions, hologram shader, pain types panel, Ask Élias bridge; live on signal-elias.web.app; decision 002 |

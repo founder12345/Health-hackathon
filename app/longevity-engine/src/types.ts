@@ -19,6 +19,7 @@ export interface Observation extends ReportedDetails {
   observedAt: RecordedDate;
   reportedOnsetAt?: RecordedDate | null;
   reportedFrequency?: string | null;
+  recordedStatus?: { status: ObservationStatus; recordedAt: RecordedDate } | null;
 }
 
 export interface CheckIn extends ReportedDetails {

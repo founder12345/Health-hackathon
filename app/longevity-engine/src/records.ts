@@ -1,4 +1,4 @@
-import type { CheckIn, HistoryInput, Observation, ObservationProgression, ObservationStatus, ProgressionEntry, RecordedDate, TimelineEvent } from './types.js';
+import type { CheckIn, HistoryInput, Observation, ObservationProgression, ObservationStatus, ProgressionEntry, RecordedDate, TimelineEvent } from './types.ts';
 
 const datePattern = /^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/;
 
@@ -72,17 +72,17 @@ function entry(
   };
 }
 
-function resolveStatus(history: Timeline['history']): Pick<Timeline, 'status' | 'statusConflictsAt'> {
+function resolveStatus(history: Timeline['history'], statusEntry?: Pick<ProgressionEntry, 'recordedAt' | 'reportedStatus'>): Pick<Timeline, 'status' | 'statusConflictsAt'> {
   let status: ObservationStatus = 'unresolved';
   const byTime = new Map<string, Set<ObservationStatus>>();
-  for (const { recordedAt, reportedStatus } of history) {
+  for (const { recordedAt, reportedStatus } of statusEntry ? [...history, statusEntry] : history) {
     if (!reportedStatus) continue;
     const statuses = byTime.get(recordedAt) ?? new Set();
     statuses.add(reportedStatus);
     byTime.set(recordedAt, statuses);
   }
   const statusConflictsAt: string[] = [];
-  for (const [recordedAt, statuses] of byTime) {
+  for (const [recordedAt, statuses] of [...byTime].sort(([a], [b]) => Date.parse(a) - Date.parse(b))) {
     if (statuses.size > 1) statusConflictsAt.push(recordedAt);
     else status = statuses.has('resolved') ? 'resolved' : 'unresolved';
   }
@@ -104,11 +104,16 @@ export function buildTimelines(input: HistoryInput, cutoff: number): Timeline[] 
     const checkIns = datedRows(byId.get(row.id)!, (response) => response.recordedAt, cutoff, time);
     for (const checkIn of checkIns) history.push(entry('check-in', checkIn.time, checkIn.row));
     const onset = timestamp(row.reportedOnsetAt);
+    const statusTime = timestamp(row.recordedStatus?.recordedAt);
+    const reportedStatus = row.recordedStatus?.status;
+    const statusEntry = statusTime !== null && statusTime >= time && statusTime <= cutoff &&
+      (reportedStatus === 'resolved' || reportedStatus === 'unresolved')
+      ? { recordedAt: iso(statusTime), reportedStatus } : undefined;
     return {
       observationId: row.id,
       bodyRegion: text(row.bodyRegion),
       symptom: text(row.symptom),
-      ...resolveStatus(history),
+      ...resolveStatus(history, statusEntry),
       reportedOnsetAt: onset !== null && onset <= time ? iso(onset) : null,
       reportedFrequency: text(row.reportedFrequency) || null,
       history,

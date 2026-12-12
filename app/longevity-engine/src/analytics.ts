@@ -1,7 +1,7 @@
-import { groupReminders, summarizeCompletion } from './follow-ups.js';
-import { compareScores } from './history.js';
-import { asOfTime, buildTimelines, datedRows, records, score, type Timeline } from './records.js';
-import type { AnalyticsInput, AnalyticsPoint, FunctionalTrend, Granularity, MetricAverage, OrganizedReminders, RecordedDate, WellnessMetric, WellnessReference } from './types.js';
+import { groupReminders, summarizeCompletion } from './follow-ups.ts';
+import { compareScores } from './history.ts';
+import { asOfTime, buildTimelines, datedRows, records, score, type Timeline } from './records.ts';
+import type { AnalyticsInput, AnalyticsPoint, FunctionalTrend, Granularity, MetricAverage, OrganizedReminders, RecordedDate, WellnessMetric, WellnessReference } from './types.ts';
 
 const metrics: readonly WellnessMetric[] = ['mobility', 'energy', 'sleepQuality', 'physicalComfort', 'dailyFunctioning'];
 

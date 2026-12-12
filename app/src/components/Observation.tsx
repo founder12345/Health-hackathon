@@ -1,7 +1,6 @@
 import { CalendarPlus, CheckCircle2, ChevronRight, MessageSquarePlus, Stethoscope, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { formatDate, relativeDays } from '../lib/dates'
-import { followUpsFor, latestIntensity } from '../lib/insights'
 import { regionById, sideLabel } from '../lib/regions'
 import { FOLLOWUP_CAVEAT } from '../lib/safety'
 import { useStore } from '../lib/store'
@@ -20,8 +19,9 @@ export function observationTitle(o: HealthObservation) {
 }
 
 export function ObservationRow({ o, onOpen }: { o: HealthObservation; onOpen: () => void }) {
-  const { state, now } = useStore()
-  const li = latestIntensity(o, state.followUps)
+  const { now, snapshot } = useStore()
+  const comparison = snapshot.followUps.find((row) => row.observationId === o.id)?.discomfort
+  const li = comparison?.latest ?? comparison?.baseline ?? null
   return (
     <button onClick={onOpen} className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-canvas">
       <div className="min-w-0 flex-1">
@@ -34,25 +34,26 @@ export function ObservationRow({ o, onOpen }: { o: HealthObservation; onOpen: ()
           {o.description ? ` · ${o.description}` : ''}
         </p>
       </div>
-      <IntensityBadge value={li} />
+      {li !== null && <IntensityBadge value={li} />}
       <ChevronRight size={16} className="text-navy-300 transition-transform group-hover:translate-x-0.5" />
     </button>
   )
 }
 
 export function ObservationDetail({ observation, onClose }: { observation: HealthObservation | null; onClose: () => void }) {
-  const { state, dispatch, now, notify } = useStore()
+  const { state, dispatch, now, notify, snapshot, mappedObservations } = useStore()
   const [note, setNote] = useState('')
   const [showConsult, setShowConsult] = useState(false)
   const [respond, setRespond] = useState<FollowUp | null>(null)
-  const o = observation ? state.observations.find((x) => x.id === observation.id) ?? null : null
+  const o = observation ? mappedObservations.find((x) => x.id === observation.id) ?? null : null
   if (!o) return null
-  const fus = followUpsFor(state, o.id)
-  const pending = fus.find((f) => f.status === 'scheduled')
-  const points = [
-    { date: o.createdAt, value: o.intensity },
-    ...fus.filter((f) => f.status === 'completed' && f.intensity !== undefined).map((f) => ({ date: f.completedAt!, value: f.intensity! })),
-  ]
+  const progression = snapshot.followUps.find((row) => row.observationId === o.id)!
+  const validCheckIns = new Set(progression.history.filter((row) => row.source === 'check-in').map((row) => row.id))
+  const pendingReminders = new Set([...snapshot.reminders.due, ...snapshot.reminders.upcoming].map((row) => row.id))
+  const fus = state.followUps.filter((row) => row.observationId === o.id && (validCheckIns.has(row.id) || pendingReminders.has(row.id)))
+    .sort((a, b) => Date.parse(a.completedAt ?? a.scheduledAt) - Date.parse(b.completedAt ?? b.scheduledAt))
+  const pending = fus.find((row) => pendingReminders.has(row.id))
+  const points = progression.history.map((row) => ({ date: row.recordedAt, value: row.discomfort }))
   const consults = state.consultations.filter((c) => c.observationIds.includes(o.id))
 
   return (
@@ -61,7 +62,7 @@ export function ObservationDetail({ observation, onClose }: { observation: Healt
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={o.status} />
           <span className="text-[13px] text-navy-500">
-            Started {formatDate(o.onsetDate)} · recorded {relativeDays(o.createdAt, now)}
+            {o.onsetDate ? `Started ${formatDate(o.onsetDate)} · ` : ''}Recorded {relativeDays(o.createdAt, now)}
           </span>
         </div>
 
@@ -86,7 +87,7 @@ export function ObservationDetail({ observation, onClose }: { observation: Healt
             <TimelineItem date={o.createdAt} title={`Observation recorded · ${o.intensity}/10`} body={IMPACT_LABEL[o.functionalImpact]} />
             {fus.map((f) =>
               f.status === 'completed' ? (
-                <TimelineItem key={f.id} date={f.completedAt!} title={`Follow-up · ${PROGRESSION_LABEL[f.progression!]}${f.intensity !== undefined ? ` · ${f.intensity}/10` : ''}`} body={f.notes} tone="teal" />
+                <TimelineItem key={f.id} date={f.completedAt!} title={`Follow-up · ${f.progression ? PROGRESSION_LABEL[f.progression] : 'Response recorded'}${f.intensity !== undefined ? ` · ${f.intensity}/10` : ''}`} body={f.notes} tone="teal" />
               ) : f.status === 'scheduled' ? (
                 <TimelineItem key={f.id} date={f.scheduledAt} title={new Date(f.scheduledAt) <= now ? 'Follow-up due' : 'Follow-up scheduled'} tone="amber" />
               ) : null,
@@ -187,33 +188,34 @@ export function TimelineItem({ date, title, body, tone = 'sage' }: { date: strin
 }
 
 export function FollowUpResponse({ followUp, onClose }: { followUp: FollowUp | null; onClose: () => void }) {
-  const { state, dispatch, now, notify } = useStore()
+  const { state, dispatch, now, notify, snapshot } = useStore()
   const o = followUp ? state.observations.find((x) => x.id === followUp.observationId) : undefined
   const [progression, setProgression] = useState<Progression | ''>('')
   const [intensity, setIntensity] = useState<number | null>(null)
   const [impact, setImpact] = useState<FunctionalImpact | ''>('')
   const [notes, setNotes] = useState('')
-  const [next, setNext] = useState(3)
+  const [next, setNext] = useState(0)
   if (!followUp || !o) return null
-  const current = intensity ?? latestIntensity(o, state.followUps)
+  const previous = snapshot.followUps.find((row) => row.observationId === o.id)?.discomfort
+  const current = intensity ?? previous?.latest ?? previous?.baseline ?? 5
   const reset = () => {
     setProgression('')
     setIntensity(null)
     setImpact('')
     setNotes('')
-    setNext(3)
+    setNext(0)
   }
   const submit = () => {
     dispatch({
       type: 'COMPLETE_FOLLOWUP',
       id: followUp.id,
       progression: progression as Progression,
-      intensity: progression === 'resolved' ? 0 : current,
-      functionalImpact: progression === 'resolved' ? 'none' : ((impact || o.functionalImpact) as FunctionalImpact),
+      intensity: progression === 'resolved' ? undefined : intensity ?? undefined,
+      functionalImpact: progression === 'resolved' ? undefined : impact || undefined,
       notes: notes.trim() || undefined,
       nextInDays: progression === 'resolved' ? null : next || null,
     })
-    notify('Follow-up saved', progression === 'resolved' ? 'Marked as resolved. Glad to hear it.' : 'Added to this observation’s history.')
+    notify('Follow-up recorded', 'Added to this observation’s history.')
     reset()
     onClose()
   }
@@ -231,14 +233,14 @@ export function FollowUpResponse({ followUp, onClose }: { followUp: FollowUp | n
       </div>
       {progression && progression !== 'resolved' && (
         <div className="animate-fade-up mt-5 space-y-5">
-          <Field label="Current intensity" hint={`${current}/10`}>
+          <Field label="Current intensity" hint={intensity === null ? 'Optional · adjust to record a rating' : `${current}/10`}>
             <input type="range" min={0} max={10} value={current} onChange={(e) => setIntensity(Number(e.target.value))} className="w-full" aria-label="Current intensity" />
           </Field>
           <div>
             <p className="mb-2 text-[13px] font-medium text-navy-700">Effect on everyday activities</p>
             <div className="flex flex-wrap gap-2">
               {(['none', 'mild', 'moderate', 'severe'] as FunctionalImpact[]).map((i) => (
-                <Chip key={i} selected={(impact || o.functionalImpact) === i} onClick={() => setImpact(i)}>
+                <Chip key={i} selected={impact === i} onClick={() => setImpact(i)}>
                   {i[0].toUpperCase() + i.slice(1)}
                 </Chip>
               ))}

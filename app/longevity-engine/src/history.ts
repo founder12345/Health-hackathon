@@ -1,5 +1,5 @@
-import { asOfTime, buildTimelines, type Timeline } from './records.js';
-import type { HistoricalPattern, HistoryInput, ObservationProgression, ProgressionEntry, RecordedDate, ScoreComparison } from './types.js';
+import { asOfTime, buildTimelines, type Timeline } from './records.ts';
+import type { HistoricalPattern, HistoryInput, ObservationProgression, ProgressionEntry, RecordedDate, ScoreComparison } from './types.ts';
 
 export function compareScores(baseline: number | null, latest: number | null, higherIsBetter: boolean): ScoreComparison {
   if (baseline === null || latest === null) {

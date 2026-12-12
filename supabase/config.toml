@@ -1,0 +1,11 @@
+project_id = "signal-demo"
+
+[db.seed]
+enabled = false
+
+[auth]
+enable_anonymous_sign_ins = true
+
+[functions.summarize]
+# The function verifies the user through Supabase Auth before reading RLS-protected data.
+verify_jwt = false

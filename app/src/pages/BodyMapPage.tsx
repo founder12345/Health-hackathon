@@ -5,7 +5,7 @@ import { BodyFigure, useRegionStatus } from '../components/BodyFigure'
 import { CheckInFlow } from '../components/CheckInFlow'
 import { ObservationDetail, ObservationRow } from '../components/Observation'
 import { Button, Card, cx, Empty, Modal, PageHeader, STATUS_META, StatusPill } from '../components/ui'
-import { regionPattern } from '../lib/insights'
+import { discomfortText } from '../lib/longitudinal'
 import { REGIONS, regionById } from '../lib/regions'
 import { useStore } from '../lib/store'
 import type { BodyView, HealthObservation, ObservationStatus, Side } from '../lib/types'
@@ -25,14 +25,14 @@ export function Legend() {
 }
 
 export function BodyMapPage() {
-  const { state, now } = useStore()
+  const { snapshot, mappedObservations } = useStore()
   const [params, setParams] = useSearchParams()
-  const [view, setView] = useState<BodyView>((params.get('view') as BodyView) || 'back')
+  const [view, setView] = useState<BodyView>(params.get('view') === 'front' ? 'front' : 'back')
   const [mode, setMode] = useState<'map' | 'list'>('map')
-  const [selected, setSelected] = useState<{ regionId: string; side: Side } | null>(params.get('region') ? { regionId: params.get('region')!, side: 'center' } : null)
+  const [selected, setSelected] = useState<{ regionId: string; side: Side } | null>(REGIONS.some((region) => region.id === params.get('region')) ? { regionId: params.get('region')!, side: params.get('side') === 'left' ? 'left' : params.get('side') === 'right' ? 'right' : 'center' } : null)
   const [checkIn, setCheckIn] = useState(false)
   const [detail, setDetail] = useState<HealthObservation | null>(null)
-  const status = useRegionStatus(state.observations)
+  const status = useRegionStatus(mappedObservations)
 
   useEffect(() => {
     if (params.get('new') === '1' && selected) setCheckIn(true)
@@ -41,15 +41,16 @@ export function BodyMapPage() {
 
   const select = (regionId: string, side: Side) => {
     setSelected({ regionId, side })
-    setParams({ region: regionId, view }, { replace: true })
+    setParams({ region: regionId, view, side }, { replace: true })
   }
 
   const regionObs = useMemo(
-    () => (selected ? state.observations.filter((o) => o.regionId === selected.regionId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : []),
-    [state.observations, selected],
+    () => (selected ? mappedObservations.filter((o) => o.regionId === selected.regionId && (selected.side === 'center' || o.side === selected.side || o.side === 'both' || o.side === 'center')).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : []),
+    [mappedObservations, selected],
   )
   const region = selected ? regionById(selected.regionId) : null
-  const pattern = selected ? regionPattern(state, selected.regionId, now) : null
+  const regionIds = new Set(regionObs.map((row) => row.id))
+  const patterns = snapshot.recurring.filter((row) => row.bodyRegion === region?.id && row.observationIds.every((id) => regionIds.has(id)))
 
   return (
     <div>
@@ -119,7 +120,7 @@ export function BodyMapPage() {
                   {status[region.id] && <StatusPill status={status[region.id]!} />}
                 </div>
 
-                {pattern && regionObs.length > 0 && <p className="mt-3 rounded-xl bg-canvas p-3.5 text-[13px] leading-relaxed text-navy-700">{pattern.sentence}</p>}
+                {patterns.map((pattern) => <p key={pattern.symptom} className="mt-3 rounded-xl bg-canvas p-3.5 text-[13px] leading-relaxed text-navy-700">{pattern.observationCount} records of {pattern.symptom.toLowerCase()}. {discomfortText(pattern.discomfort)}</p>)}
 
                 <Button variant="primary" className="mt-4 w-full" size="lg" onClick={() => setCheckIn(true)}>
                   <Plus size={18} /> Add observation

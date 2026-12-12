@@ -4,7 +4,7 @@ import { formatShort } from '../lib/dates'
 export interface Series {
   label: string
   color: string
-  points: Array<{ date: string; value: number; hollow?: boolean }>
+  points: Array<{ date: string; value: number | null; hollow?: boolean }>
 }
 
 interface Props {
@@ -25,14 +25,14 @@ export function TrendChart({ series, min, max, height = 180, yTicks, yLabel = St
   const H = height
   const pad = { l: 28, r: 12, t: 12, b: 24 }
   const all = series.flatMap((s) => s.points.map((p) => new Date(p.date).getTime()))
-  if (!all.length) return <p className="py-8 text-center text-[13px] text-navy-400">Not enough data yet.</p>
+  if (!all.length || !series.some((row) => row.points.some((point) => point.value !== null))) return <p className="py-8 text-center text-[13px] text-navy-400">Not enough data yet.</p>
   const t0 = Math.min(...all)
   const t1 = Math.max(...all)
   const span = t1 - t0 || 1
   const x = (d: string) => pad.l + ((new Date(d).getTime() - t0) / span) * (W - pad.l - pad.r)
   const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b)
   const ticks = yTicks ?? [min, (min + max) / 2, max]
-  const xTicks = [t0, t0 + span / 2, t1]
+  const xTicks = t0 === t1 ? [t0] : [t0, t0 + span / 2, t1]
 
   return (
     <figure>
@@ -52,12 +52,14 @@ export function TrendChart({ series, min, max, height = 180, yTicks, yLabel = St
         ))}
         {series.map((s, si) => {
           const pts = [...s.points].sort((a, b) => a.date.localeCompare(b.date))
-          if (!pts.length) return null
-          const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
-          const area = `${d} L${x(pts[pts.length - 1].date).toFixed(1)},${y(min)} L${x(pts[0].date).toFixed(1)},${y(min)} Z`
+          const values = pts.filter((point) => point.value !== null)
+          if (!values.length) return null
+          const d = pts.map((p, i) => p.value === null ? '' :
+            `${i === 0 || pts[i - 1].value === null ? 'M' : 'L'}${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
+          const area = `${d} L${x(values.at(-1)!.date).toFixed(1)},${y(min)} L${x(values[0].date).toFixed(1)},${y(min)} Z`
           return (
             <g key={s.label}>
-              {series.length === 1 && (
+              {series.length === 1 && values.length === pts.length && pts.length > 1 && (
                 <>
                   <defs>
                     <linearGradient id={`${gid}-${si}`} x1="0" x2="0" y1="0" y2="1">
@@ -69,8 +71,8 @@ export function TrendChart({ series, min, max, height = 180, yTicks, yLabel = St
                 </>
               )}
               <path d={d} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-              {pts.map((p, i) => (
-                <circle key={i} cx={x(p.date)} cy={y(p.value)} r="3.5" fill={p.hollow ? '#fff' : s.color} stroke={s.color} strokeWidth="1.5" vectorEffect="non-scaling-stroke">
+              {values.map((p, i) => (
+                <circle key={i} cx={x(p.date)} cy={y(p.value!)} r="3.5" fill={p.hollow ? '#fff' : s.color} stroke={s.color} strokeWidth="1.5" vectorEffect="non-scaling-stroke">
                   <title>{`${s.label}: ${p.value} · ${formatShort(p.date)}`}</title>
                 </circle>
               ))}

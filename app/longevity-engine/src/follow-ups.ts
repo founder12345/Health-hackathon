@@ -1,5 +1,5 @@
-import { asOfTime, datedRows, iso, records, text, timestamp, type Timeline } from './records.js';
-import type { FollowUpCompletion, FollowUpReminder, OrganizedReminders, RecordedDate } from './types.js';
+import { asOfTime, datedRows, iso, records, text, timestamp, type Timeline } from './records.ts';
+import type { FollowUpCompletion, FollowUpReminder, OrganizedReminders, RecordedDate } from './types.ts';
 
 export function groupReminders(
   reminders: readonly FollowUpReminder[], cutoff: number, timelines?: readonly Timeline[],

@@ -1,15 +1,34 @@
 import { Info, Sparkles } from 'lucide-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { generateSummary } from '../lib/insights'
+import { aiEnabled, requestAISummary } from '../lib/demo-api'
+import { summaryFor } from '../lib/longitudinal'
 import { regionById } from '../lib/regions'
 import { useStore } from '../lib/store'
-import { Card } from './ui'
+import { Button, Card } from './ui'
 
 /** Descriptive health intelligence. Every sentence is traceable to user records. */
 export function SummaryCard({ full = false }: { full?: boolean }) {
-  const { state, now } = useStore()
-  const s = useMemo(() => generateSummary(state, now), [state, now])
+  const { snapshot, storage } = useStore()
+  const s = useMemo(() => summaryFor(snapshot), [snapshot])
+  const [request, setRequest] = useState(0)
+  const [response, setResponse] = useState<{ revision: number; request: number; summary: string | null }>()
+  const canRequest = aiEnabled && storage.status !== 'local'
+  useEffect(() => {
+    if (!request || !canRequest || storage.status !== 'saved' || storage.dirty) return
+    const controller = new AbortController()
+    requestAISummary(storage.revision, controller.signal).then(
+      (summary) => { if (!controller.signal.aborted) setResponse({ revision: storage.revision, request, summary }) },
+      () => { if (!controller.signal.aborted) setResponse({ revision: storage.revision, request, summary: null }) },
+    )
+    return () => controller.abort()
+  }, [request, canRequest, storage.status, storage.dirty, storage.revision])
+  const current = !storage.dirty && response?.revision === storage.revision && response.request === request ? response : undefined
+  const aiSummary = canRequest ? current?.summary : null
+  const status = aiSummary ? 'AI-selected summary' : !canRequest || current?.summary === null
+    ? 'AI unavailable · Descriptive summary'
+    : request && (storage.status === 'saving' || storage.status === 'saved') ? 'Updating AI summary… · Descriptive summary shown'
+    : 'Descriptive summary'
   const patterns = full ? s.patterns : s.patterns.slice(0, 2)
   return (
     <Card className="p-5 sm:p-6">
@@ -30,13 +49,19 @@ export function SummaryCard({ full = false }: { full?: boolean }) {
         )}
       </div>
 
-      <p className="mt-4 text-[15px] leading-relaxed text-navy-900">{s.overview}</p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <p role="status" className="text-[12px] font-medium text-navy-500">{status}</p>
+        {canRequest && (!request || current?.summary === null) && (
+          <Button size="sm" onClick={() => setRequest((value) => value + 1)} disabled={storage.dirty}>Generate AI summary</Button>
+        )}
+      </div>
+      <p className="mt-2 text-[15px] leading-relaxed text-navy-900">{aiSummary ?? s.overview}</p>
 
       {patterns.length > 0 && (
         <ul className="mt-4 space-y-3">
           {patterns.map((p) => (
-            <li key={p.regionId} className="rounded-xl bg-canvas p-3.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy-400">{regionById(p.regionId).name}</p>
+            <li key={JSON.stringify([p.regionId, p.symptom])} className="rounded-xl bg-canvas p-3.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy-400">{regionById(p.regionId).name} · {p.symptom}</p>
               <p className="mt-1 text-[14px] leading-relaxed text-navy-900">{p.sentence}</p>
             </li>
           ))}

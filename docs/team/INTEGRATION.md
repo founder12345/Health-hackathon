@@ -37,3 +37,11 @@ Region ids (also seeded in `supabase/migrations/0001_init.sql`):
 Overview dashboard · Body Map page shell (region panel, history, list view, check-in modal) · Check-in questionnaire with urgent-symptom screen · Health Timeline · Follow-Ups (+ simulated time, notifications) · Functional health dashboard · Preventive Care · Reports (consultation summary, print/PDF) · Settings (export/import/delete, demo reset).
 
 Other branches add to these screens rather than replace them. Shared data lives in `app/src/lib/store.tsx`, so both versions can read the same records.
+
+## Phase 3 integration
+
+The React store still owns the MVP's recording and simulated reminder workflow. `app/src/lib/longitudinal.ts` adapts its state to the existing shared engine. Region IDs match the map and database. Discomfort stays on its reported 0–10 scale. The app's 1–5 functional check-in ratings are mapped to the engine scale and displayed back on 1–5. Qualitative daily impact stays a distinct patient report in detail and print views. A completed follow-up may omit discomfort and functional impact.
+
+Browser storage is the default demo with a separate fictional namespace. The optional Supabase adapter uses existing tables and an isolated anonymous session. The AI Edge Function consumes the engine's compact context and uses the existing provider integration. The report uses the selected observation dates for its window, then includes recorded responses for those observations through the cutoff. The demo unlocks reminder notifications with simulated time.
+
+See the [app runbook](../../app/README.md) and [Supabase runbook](../../supabase/README.md) for environments and verification. Before a hosted demo, confirm the deploy project, anonymous-session policy, existing-row constraint validation, and server-side provider configuration. The frontend body-map replacement can continue to use the documented component contract.

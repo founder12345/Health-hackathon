@@ -1,9 +1,9 @@
-import { buildAnalytics, summarizeFunctionalTrends } from './analytics.js';
-import { groupReminders, summarizeCompletion } from './follow-ups.js';
-import { summarizePatterns, toProgression } from './history.js';
-import { asOfTime, assertObject, buildTimelines, chronologicalTimeline, iso } from './records.js';
-import { buildReport } from './report.js';
-import type { AnalyticsInput, BodyMapIndicator, LongitudinalSnapshot, ObservationProgression, RecordedDate, ReportedTrend, SnapshotOptions, TimelineEvent, WellnessReference } from './types.js';
+import { buildAnalytics, summarizeFunctionalTrends } from './analytics.ts';
+import { groupReminders, summarizeCompletion } from './follow-ups.ts';
+import { summarizePatterns, toProgression } from './history.ts';
+import { asOfTime, assertObject, buildTimelines, chronologicalTimeline, iso } from './records.ts';
+import { buildReport } from './report.ts';
+import type { AnalyticsInput, BodyMapIndicator, LongitudinalSnapshot, ObservationProgression, RecordedDate, ReportedTrend, SnapshotOptions, TimelineEvent, WellnessReference } from './types.ts';
 
 function getBodyMap(progressions: readonly ObservationProgression[], events: readonly TimelineEvent[]): BodyMapIndicator[] {
   const regions = new Map<string, { indicator: BodyMapIndicator; trends: Set<ReportedTrend> }>();

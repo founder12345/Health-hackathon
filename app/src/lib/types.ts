@@ -33,6 +33,8 @@ export interface HealthObservation {
   functionalImpact: FunctionalImpact
   trend: Trend
   discussedWithProfessional: boolean
+  initialTrend?: Trend | null
+  statusRecordedAt?: string
   status: ObservationStatus
   createdAt: string
   updatedAt: string
@@ -44,6 +46,7 @@ export interface FollowUp {
   observationId: string
   scheduledAt: string
   completedAt?: string
+  cancelledAt?: string
   intensity?: number
   progression?: Progression
   functionalImpact?: FunctionalImpact

@@ -1,4 +1,4 @@
-import type { LongitudinalSnapshot, TimelineEvent } from './types.js';
+import type { LongitudinalSnapshot, TimelineEvent } from './types.ts';
 
 const limits = { events: 12, recurring: 6, followUps: 6, periods: 3, references: 6 };
 const shortLabel = (label: string) => label.length > 100 ? label.slice(0, 100) + '…' : label;

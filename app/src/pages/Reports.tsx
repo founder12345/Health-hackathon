@@ -2,9 +2,9 @@ import { Plus, Printer, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { IMPACT_LABEL, PROGRESSION_LABEL } from '../components/Observation'
 import { SummaryCard } from '../components/SummaryCard'
-import { Button, Card, Chip, cx, inputCls, PageHeader, SectionTitle } from '../components/ui'
+import { Button, Card, Chip, inputCls, PageHeader, SectionTitle } from '../components/ui'
 import { daysBetween, formatDate } from '../lib/dates'
-import { functionalTrend, generateSummary, latestIntensity } from '../lib/insights'
+import { discomfortText, reportFor, snapshotFor, toCheckinScale } from '../lib/longitudinal'
 import { REGIONS, regionById, sideLabel } from '../lib/regions'
 import { useStore } from '../lib/store'
 
@@ -16,17 +16,17 @@ const RANGES = [
 ]
 
 export function Reports() {
-  const { state, now, dispatch } = useStore()
-  const summary = useMemo(() => generateSummary(state, now), [state, now])
-  const usedRegions = REGIONS.filter((r) => state.observations.some((o) => o.regionId === r.id))
+  const { state, mappedObservations, dispatch } = useStore()
+  const usedRegions = REGIONS.filter((r) => mappedObservations.some((o) => o.regionId === r.id))
   const [range, setRange] = useState(90)
   const [regions, setRegions] = useState<string[]>(() => {
-    const flagged = summary.patterns.filter((p) => p.hasActive).map((p) => p.regionId)
+    const flagged = [...new Set(mappedObservations.filter((row) => row.status !== 'resolved').map((row) => row.regionId))]
     return flagged.length ? flagged : usedRegions.map((r) => r.id)
   })
   const [newQ, setNewQ] = useState('')
 
-  const suggested = summary.questions.filter((q) => !state.reportQuestions.includes(q))
+  const suggested = usedRegions.length && !state.reportQuestions.includes('What details would be useful to record next?')
+    ? ['What details would be useful to record next?'] : []
   const addQ = (q: string) => q.trim() && dispatch({ type: 'SET_QUESTIONS', questions: [...state.reportQuestions, q.trim()] })
 
   return (
@@ -90,7 +90,7 @@ export function Reports() {
             </form>
             {suggested.length > 0 && (
               <div className="mt-4">
-                <p className="mb-1.5 text-[12px] font-medium text-navy-500">Suggested from your history</p>
+                <p className="mb-1.5 text-[12px] font-medium text-navy-500">Question starter</p>
                 {suggested.map((q) => (
                   <button key={q} onClick={() => addQ(q)} className="mb-1.5 block w-full rounded-lg border border-dashed border-line-strong px-3 py-2 text-left text-[13px] text-navy-700 hover:border-teal-500 hover:bg-teal-50">
                     + {q}
@@ -115,8 +115,17 @@ export function Reports() {
 
 function ReportSheet({ regions, range }: { regions: string[]; range: number }) {
   const { state, now } = useStore()
-  const inRange = (d: string) => daysBetween(d, now) <= range
-  const trends = functionalTrend(state).filter((t) => t.direction !== 'unknown')
+  const report = useMemo(() => reportFor(state, now, regions, range), [state, now, regions, range])
+  const inRange = (d: string) => Date.parse(d) <= now.getTime() && daysBetween(d, now) <= range
+  const functioning = useMemo(() => snapshotFor({
+    ...state, observations: [], followUps: [], preventive: [],
+    checkins: state.checkins.filter((row) => {
+      const elapsed = now.getTime() - Date.parse(row.createdAt)
+      return elapsed >= 0 && elapsed <= range * 86_400_000
+    }),
+  }, now).dashboard.functionalTrends, [state, now, range])
+  const byId = new Map(state.observations.map((row) => [row.id, row]))
+  const byFollowUp = new Map(state.followUps.map((row) => [row.id, row]))
   const rangeLabel = RANGES.find((r) => r.days === range)!.label
 
   return (
@@ -142,32 +151,38 @@ function ReportSheet({ regions, range }: { regions: string[]; range: number }) {
 
       {regions.length === 0 && <p className="mt-6 text-[14px] text-navy-500">Select at least one body region to include.</p>}
 
-      {regions.map((rid) => {
-        const obs = state.observations.filter((o) => o.regionId === rid && inRange(o.createdAt)).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-        if (!obs.length) return null
-        const fus = state.followUps.filter((f) => obs.some((o) => o.id === f.observationId) && f.status === 'completed').sort((a, b) => (a.completedAt ?? '').localeCompare(b.completedAt ?? ''))
-        const entries = [
-          ...obs.map((o) => ({ date: o.createdAt, type: 'Observation', side: sideLabel(o.side), intensity: o.intensity, impact: IMPACT_LABEL[o.functionalImpact].replace(' daily impact', ''), note: [o.sensation, o.description].filter(Boolean).join(' — ') })),
-          ...fus.map((f) => ({ date: f.completedAt!, type: `Follow-up: ${PROGRESSION_LABEL[f.progression!].toLowerCase()}`, side: '', intensity: f.intensity, impact: f.functionalImpact ? IMPACT_LABEL[f.functionalImpact].replace(' daily impact', '') : '', note: f.notes ?? '' })),
-        ].sort((a, b) => a.date.localeCompare(b.date))
-        const first = obs[0]
-        const last = obs[obs.length - 1]
-        const latest = latestIntensity(last, state.followUps)
-        const consults = state.consultations.filter((c) => c.observationIds.some((id) => obs.some((o) => o.id === id)))
-        const notes = obs.flatMap((o) => o.notes)
-        const routine = [...new Set(obs.flatMap((o) => o.routineChanges))]
+      {report.regions.length > 0 && report.timeline.length === 0 && <p className="mt-6 text-[14px] text-navy-500">No recorded observations in the selected regions and period.</p>}
+      {report.regions.map(({ bodyRegion: rid, observations, patterns }) => {
+        if (!observations.length) return null
+        const ids = new Set(observations.map((row) => row.observationId))
+        const entries = report.timeline.filter((row) => row.bodyRegion === rid).map((row) => {
+          const observation = byId.get(row.observationId)!
+          const response = row.source === 'check-in' ? byFollowUp.get(row.id) : undefined
+          const impact = response ? response.functionalImpact : observation.functionalImpact
+          return {
+            key: `${row.source}:${row.id}`, date: row.recordedAt,
+            type: response?.progression ? `Follow-up: ${PROGRESSION_LABEL[response.progression].toLowerCase()}` : row.source === 'check-in' ? 'Follow-up' : 'Observation',
+            side: sideLabel(observation.side), intensity: row.discomfort, impact: impact ? IMPACT_LABEL[impact] : '',
+            note: response ? row.note : [row.symptom, row.note].filter(Boolean).join(' — '),
+          }
+        })
+        const consults = state.consultations.filter((row) => inRange(row.date) && row.observationIds.some((id) => ids.has(id)))
+        const notes = observations.flatMap((row) => byId.get(row.observationId)?.notes ?? [])
+          .filter((row) => inRange(row.createdAt)).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
         return (
-          <section key={rid} className="mt-7 break-inside-avoid">
+          <section key={rid} className="mt-7">
             <h3 className="text-[16px] font-semibold">{regionById(rid).name}</h3>
             <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-4">
-              <Kv k="First recorded" v={formatDate(first.createdAt)} />
-              <Kv k="Observations" v={String(obs.length)} />
-              <Kv k="Follow-ups completed" v={String(fus.length)} />
-              <Kv k="Intensity first → latest" v={`${first.intensity} → ${latest}/10`} />
-              <Kv k="Current status" v={last.status[0].toUpperCase() + last.status.slice(1)} />
-              <Kv k="Pattern" v={last.frequency === 'constant' ? 'Constant' : 'Comes and goes'} />
-              {routine.length > 0 && <Kv k="Routine changes noted" v={routine.join(', ')} wide />}
+              <Kv k="First recorded in period" v={formatDate(entries[0].date)} />
+              <Kv k="Observations" v={String(observations.length)} />
+              <Kv k="Follow-ups completed" v={String(entries.length - observations.length)} />
+              <Kv k="Reported unresolved" v={String(observations.filter((row) => row.status === 'unresolved').length)} />
             </dl>
+            <ul className="mt-3 space-y-1 text-[13px] text-navy-700">
+              {patterns.map((row) => <li key={row.symptom}>{row.symptom} · {row.observationCount} recorded · {discomfortText(row.discomfort)}</li>)}
+              {observations.map((row) => row.reportedFrequency && <li key={row.observationId}>{formatDate(row.history[0].recordedAt)} · Reported frequency: {row.reportedFrequency === 'constant' ? 'constant' : 'comes and goes'}</li>)}
+            </ul>
+            <div className="overflow-x-auto print:overflow-visible">
             <table className="mt-3 w-full border-collapse text-left text-[12px]">
               <thead>
                 <tr className="border-b border-line text-navy-500">
@@ -179,8 +194,8 @@ function ReportSheet({ regions, range }: { regions: string[]; range: number }) {
                 </tr>
               </thead>
               <tbody>
-                {entries.map((e, i) => (
-                  <tr key={i} className="border-b border-line/70 align-top">
+                {entries.map((e) => (
+                  <tr key={e.key} className="border-b border-line/70 align-top">
                     <td className="whitespace-nowrap py-1.5 pr-2 tabular-nums">{formatDate(e.date)}</td>
                     <td className="py-1.5 pr-2">
                       {e.type}
@@ -193,6 +208,7 @@ function ReportSheet({ regions, range }: { regions: string[]; range: number }) {
                 ))}
               </tbody>
             </table>
+            </div>
             {consults.length > 0 && (
               <p className="mt-2 text-[12px] text-navy-700">
                 <span className="font-medium">Previous consultations (as recorded by patient):</span> {consults.map((c) => `${formatDate(c.date)}, ${c.professional}${c.notes ? ` — ${c.notes}` : ''}`).join('; ')}
@@ -207,36 +223,28 @@ function ReportSheet({ regions, range }: { regions: string[]; range: number }) {
         )
       })}
 
-      {trends.length > 0 && (
+      {(['mobility', 'sleepQuality', 'energy', 'dailyFunctioning'] as const).some((key) => functioning[key].populatedPeriods > 0) && (
         <section className="mt-7 break-inside-avoid">
-          <h3 className="text-[16px] font-semibold">Everyday functioning (self-rated, 1–5)</h3>
-          <table className="mt-2 w-full text-left text-[12px]">
-            <thead>
-              <tr className="border-b border-line text-navy-500">
-                <th className="py-1.5 font-medium">Dimension</th>
-                <th className="py-1.5 font-medium">Previous 3 check-ins</th>
-                <th className="py-1.5 font-medium">Last 3 check-ins</th>
-              </tr>
-            </thead>
-            <tbody>
-              {trends.map((t) => (
-                <tr key={t.key} className="border-b border-line/70">
-                  <td className="py-1.5 first-letter:uppercase">{t.label}</td>
-                  <td className="py-1.5 tabular-nums">{t.prior.toFixed(1)}</td>
-                  <td className={cx('py-1.5 tabular-nums', t.direction === 'down' && 'font-semibold')}>{t.recent.toFixed(1)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <h3 className="text-[16px] font-semibold">Everyday functioning</h3>
+          <dl className="mt-2 grid grid-cols-2 gap-3 text-[13px]">
+            {([
+              ['mobility', 'Mobility'], ['sleepQuality', 'Sleep quality'], ['energy', 'Energy'], ['dailyFunctioning', 'Everyday tasks'],
+            ] as const).map(([key, label]) => {
+              const { baseline, latest } = functioning[key]
+              return <Kv key={key} k={label} v={baseline === null || latest === null
+                ? 'Insufficient comparable ratings'
+                : `${toCheckinScale(baseline).toFixed(1)}/5 → ${toCheckinScale(latest).toFixed(1)}/5`} />
+            })}
+          </dl>
         </section>
       )}
 
-      {state.reportQuestions.length > 0 && (
+      {report.questionsForHealthcareProfessional.length > 0 && (
         <section className="mt-7 break-inside-avoid">
           <h3 className="text-[16px] font-semibold">Questions I'd like to discuss</h3>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px]">
-            {state.reportQuestions.map((q, i) => (
-              <li key={i}>{q}</li>
+            {report.questionsForHealthcareProfessional.map((q) => (
+              <li key={q}>{q}</li>
             ))}
           </ol>
         </section>
@@ -249,9 +257,9 @@ function ReportSheet({ regions, range }: { regions: string[]; range: number }) {
   )
 }
 
-function Kv({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
+function Kv({ k, v }: { k: string; v: string }) {
   return (
-    <div className={cx(wide && 'col-span-2 sm:col-span-4')}>
+    <div>
       <dt className="text-[11px] text-navy-500">{k}</dt>
       <dd className="font-medium">{v}</dd>
     </div>

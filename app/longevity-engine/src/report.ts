@@ -1,6 +1,6 @@
-import { summarizePatterns, toProgression } from './history.js';
-import { asOfTime, assertObject, buildTimelines, chronologicalTimeline, iso, records, text } from './records.js';
-import type { ConsultationOptions, ConsultationReport, HistoricalPattern, HistoryInput, ObservationProgression, RecordedDate, TimelineEvent } from './types.js';
+import { summarizePatterns, toProgression } from './history.ts';
+import { asOfTime, assertObject, buildTimelines, chronologicalTimeline, iso, records, text } from './records.ts';
+import type { ConsultationOptions, ConsultationReport, HistoricalPattern, HistoryInput, ObservationProgression, RecordedDate, TimelineEvent } from './types.ts';
 
 export function buildReport(
   patterns: readonly HistoricalPattern[],

@@ -1,4 +1,4 @@
-import type { AnalyticsInput, RecordedDate, SnapshotOptions } from './types.js';
+import type { AnalyticsInput, RecordedDate, SnapshotOptions } from './types.ts';
 
 export interface DemoProfile {
   id: 'A' | 'B' | 'C';

@@ -15,16 +15,16 @@ import type { FollowUp, HealthObservation } from '../lib/types'
 import { Legend } from './BodyMapPage'
 
 export function Overview() {
-  const { state, now } = useStore()
+  const { state, now, mappedObservations } = useStore()
   const navigate = useNavigate()
   const due = useDueFollowUps()
-  const status = useRegionStatus(state.observations)
+  const status = useRegionStatus(mappedObservations)
   const [checkin, setCheckin] = useState(false)
   const [respond, setRespond] = useState<FollowUp | null>(null)
   const [detail, setDetail] = useState<HealthObservation | null>(null)
   const hour = now.getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
-  const open = state.observations.filter((o) => o.status !== 'resolved').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const open = mappedObservations.filter((o) => o.status !== 'resolved').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const upcoming = state.preventive
     .filter((p) => p.status === 'planned' && daysBetween(now, p.scheduledDate) >= 0)
     .sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))

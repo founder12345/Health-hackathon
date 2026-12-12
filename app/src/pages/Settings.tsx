@@ -2,11 +2,11 @@ import { Database, Download, FlaskConical, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Button, Card, Field, inputCls, Modal, PageHeader, SectionTitle } from '../components/ui'
 import { SAFETY_LINE } from '../lib/safety'
-import { useStore } from '../lib/store'
-import type { AppState } from '../lib/types'
+import { isLocalDemo, useStore } from '../lib/store'
 
 export function Settings() {
-  const { state, dispatch, notify } = useStore()
+  const { state, dispatch, notify, storage } = useStore()
+  const local = storage.status === 'local'
   const [confirm, setConfirm] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -22,8 +22,8 @@ export function Settings() {
 
   const importData = async (file: File) => {
     try {
-      const parsed = JSON.parse(await file.text()) as AppState
-      if (parsed.version !== 1 || !Array.isArray(parsed.observations)) throw new Error('bad file')
+      const parsed: unknown = JSON.parse(await file.text())
+      if (!isLocalDemo(parsed)) throw new Error('bad file')
       dispatch({ type: 'IMPORT', state: parsed })
       notify('Records imported')
     } catch {
@@ -33,7 +33,7 @@ export function Settings() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Settings" subtitle="Your data stays on this device in the prototype." />
+      <PageHeader title="Settings" subtitle={local ? "Fictional demo stored in this browser." : "Fictional demo stored in your isolated Supabase session."} />
       <div className="space-y-6">
         <Card className="p-5 sm:p-6">
           <SectionTitle title="Profile" />
@@ -50,9 +50,9 @@ export function Settings() {
             <Button onClick={exportData}>
               <Download size={16} /> Export my records
             </Button>
-            <Button onClick={() => fileRef.current?.click()}>
-              <Upload size={16} /> Import
-            </Button>
+            {local && <Button onClick={() => fileRef.current?.click()}>
+              <Upload size={16} /> Import fictional demo
+            </Button>}
             <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
             <Button variant="ghost" className="text-alert-600" onClick={() => setConfirm(true)}>
               <Trash2 size={16} /> Delete all records
@@ -83,17 +83,17 @@ export function Settings() {
             <li>{SAFETY_LINE}</li>
             <li>Summaries describe what you recorded. They never give diagnoses, probabilities of conditions, treatment advice or risk scores.</li>
             <li>The urgent-symptom screening is a prototype and has not yet been reviewed by clinicians. In an emergency call 15 or 112.</li>
-            <li>This prototype stores data only in your browser. It is not certified for health data hosting (HDS) and is not a medical device.</li>
+            <li>This hackathon prototype is for fictional data only and has no clinical validation.</li>
             <li>We will never sell personal health information. Employers in an organisation plan would never see individual records.</li>
           </ul>
           <p className="mt-4 flex items-center gap-2 text-[12px] text-navy-400">
-            <Database size={13} /> Storage: browser localStorage · Supabase schema with row-level security ready in <code>supabase/migrations</code>
+            <Database size={13} /> {local ? 'Browser storage' : storage.dirty ? 'Saving fictional demo records…' : 'Supabase demo session saved'}
           </p>
         </Card>
       </div>
 
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Delete all records?">
-        <p className="text-[14px] text-navy-700">This permanently removes every observation, follow-up, check-in and preventive action stored on this device. It can't be undone. Consider exporting first.</p>
+        <p className="text-[14px] text-navy-700">This permanently removes every observation, follow-up, check-in and preventive action in this demo session. It can't be undone. Consider exporting first.</p>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setConfirm(false)}>
             Cancel

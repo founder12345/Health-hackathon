@@ -1,7 +1,7 @@
-export type * from './types.js';
-export { compareFollowUps, recognizePatterns } from './history.js';
-export { calculateFollowUpCompletion, organizeFollowUps } from './follow-ups.js';
-export { aggregateLongevity } from './analytics.js';
-export { generateConsultationReport } from './report.js';
-export { buildLongitudinalSnapshot } from './snapshot.js';
-export { buildAIContext, type AIContext } from './ai-context.js';
+export type * from './types.ts';
+export { compareFollowUps, recognizePatterns } from './history.ts';
+export { calculateFollowUpCompletion, organizeFollowUps } from './follow-ups.ts';
+export { aggregateLongevity } from './analytics.ts';
+export { generateConsultationReport } from './report.ts';
+export { buildLongitudinalSnapshot } from './snapshot.ts';
+export { buildAIContext, type AIContext } from './ai-context.ts';

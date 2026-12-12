@@ -1,21 +1,21 @@
-# 09 — Investment thesis and pitch
-[Index](README.md)
+# Thèse à éprouver
 
-SIGNAL is a plausible pre-seed concept, not a validated investment opportunity. Problem relevance and technical feasibility are stronger than current commercial validation and defensibility. The case rests on proving recurring patient value, professional usefulness, secure deployment and willingness to pay. Do not equate public-health burden with market demand.
+Le point d’entrée est le moment où une gêne revient. La carte et l’IA se copient. Notre avantage potentiel dépend d’un parcours plus simple à reprendre, d’un historique dont chaque résumé est vérifiable et de la confiance liée au contrôle des données. La portabilité reste gratuite.
 
-## Pitch-ready narrative
-Healthcare is episodic, but health is continuous. SIGNAL turns an interactive body map into a longitudinal record of physical observations, functional changes and follow-ups. Unlike traditional symptom assessment tools, our focus is documentation over diagnosis. Unlike an LGC, we focus on the patient's everyday life rather than administration of the practice. Our proposed initial market is French adults aged 45–64, approximately 17.5 million people. We would combine free access and optional premium subscriptions with professional services and institutional distribution. Under our illustrative growth scenario, gross ARR could reach €777K by year three. We do not replace doctors; we aim to complement the existing healthcare ecosystem.
+Priorité de financement proposée pour chaque 100 € disponibles, 40 € en sécurité et validation clinique, 35 € en expérience et fiabilité, 25 € en tests de demande. Aucun engagement financier. Si les utilisateurs ne reviennent pas après résolution, revoir le contenu de Plus avant de financer la croissance.
 
-## Judge questions
-- Why not Guava? Direct competitor; proposed advantage is function-first simplicity, linked follow-ups and French workflow localization; validate head-to-head.
-- Why longevity? Functional independence rather than lifespan prediction.
-- Who pays? Consumers for optional features, practices for proven workflow value, institutions for funded access.
-- Why would doctors adopt? Potentially useful concise reports without replacement of LGC; pilot must demonstrate value.
-- What is the moat? None established; build trust, distribution and validated usefulness.
-- Is it safe/compliant? Synthetic-data prototype only; regulatory and security gates before real data.
-- Why this team? Complementary technical and product skills, demonstrated prototype architecture; clinical expertise still needed.
-- What funding? Illustrative €250K for validation, not a confirmed round.
-- What outcomes? Measure adoption, retention and report usefulness first; clinical outcomes require appropriate studies.
+## 7. Notre premier public en France
 
-## Decision
-Keep existing direction; narrow to functional health and consultation preparation. Do not prioritize diagnosis, wearable integrations, insurer dashboards or biological-age scores today. Reassess strategy after evidence, not hype.
+Reprenons Alex. Ce qui l’intéresse, c’est de savoir s’il peut de nouveau rester assis pendant toute une réunion. En France, environ dix-sept millions et demi de personnes ont entre 45 et 64 ans. Parmi elles, nous ciblons celles qui, comme Alex, vivent avec une gêne récurrente.
+
+## 8. Pourquoi choisir SIGNAL ?
+
+Guava propose déjà une carte du corps et un historique. Notre pari, c’est de reprendre le fil d’une activité précise. Si la gêne revient dans trois mois, Alex pourra comparer deux épisodes et montrer à son médecin ce qui a changé. Nous testerons ce parcours face à Guava et aux notes du téléphone.
+
+## 9. Un abonnement individuel à tester
+
+L’historique, le suivi essentiel, les informations de sécurité et le rapport simple resteront gratuits. Alex pourra souscrire directement dans l’application pour personnaliser ses bilans et comparer plusieurs périodes. Nous testerons deux tarifs, 4,99 euros par mois ou 49,99 euros par an. Personne n’a encore validé ce prix.
+
+## 10. Pourquoi revenir après une amélioration ?
+
+Nous recruterons les premiers utilisateurs grâce à des vidéos pratiques, aux recherches en ligne et aux communautés de prévention. Le vrai test viendra après l’amélioration. Alex reviendra-t-il pour suivre ses activités, et choisira-t-il de renouveler son abonnement ? Pour nous, vieillir en bonne santé, c’est pouvoir continuer à faire ce qui compte. Pour Alex, ça commence par une réunion qu’il peut suivre jusqu’au bout.

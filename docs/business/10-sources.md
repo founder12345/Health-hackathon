@@ -1,27 +1,19 @@
-# 10 — Sources and limitations
-[Index](README.md)
+# Ce que les études permettent de dire
 
-Source register inherited from the earlier strategic analysis. Links are supplied for verification; this documentation upload is not a new independent source audit. Competitor prices, demographics and regulations should be rechecked before external publication.
+Trois chiffres à garder en réserve pour le jury figurent en tête. Aucun ne mesure SIGNAL.
 
-| Source | Relevance |
-|---|---|
-| [WHO musculoskeletal conditions](https://www.who.int/news-room/fact-sheets/detail/musculoskeletal-conditions), July 2022 | 1.71 billion, 17% disability burden, GBD 2019 |
-| [WHO healthy ageing and functional ability](https://www.who.int/news-room/questions-and-answers/item/healthy-ageing-and-functional-ability), 2020 | Functional ability |
-| [INSEE population by age](https://www.insee.fr/fr/statistiques/2381474) | Jan 2026 provisional demographic figures |
-| [Guava pricing](https://guavahealth.com/plans) | Competitor benchmark |
-| [Guava symptom tracking](https://guavahealth.com/symptom-tracker) | Direct overlap |
-| [Bearable](https://bearable.app/) | Competitor functionality |
-| [Manage My Pain US App Store](https://apps.apple.com/us/app/manage-my-pain/id1444320523) | Competitor benchmark |
-| [Oura membership](https://support.ouraring.com/hc/en-us/articles/4409086524819-Oura-Membership) | Pricing benchmark |
-| [Mon espace santé](https://www.ameli.fr/assure/sante/mon-espace-sante/mon-espace-sante-carnet-sante-numerique) | French public infrastructure |
-| [Mon Bilan Prévention](https://www.ameli.fr/medecin/sante-prevention/bilan-prevention-ages-cles) | Prevention pathway |
-| [ANS Ségur](https://esante.gouv.fr/ens/segur-numerique-sante) | Professional software ecosystem |
-| [Cochrane appointment reminders](https://pubmed.ncbi.nlm.nih.gov/24310741/), 2013 | Attendance evidence, not symptom follow-up evidence |
-| [PRO-TECT](https://pubmed.ncbi.nlm.nih.gov/39920394/), 2025 | Disease-specific patient-reported monitoring |
-| [EU Commission MDCG software guidance](https://health.ec.europa.eu/latest-updates/update-mdcg-2019-11-rev1-qualification-and-classification-software-regulation-eu-2017745-and-2025-06-17_en), 2025 | Medical device classification |
-| [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/) | Sensitive health-data requirements |
-| [ANS HDS](https://gnius.esante.gouv.fr/fr/reglementation/fiches-reglementation/hebergement-des-donnees-de-sante-hds) | French hosting requirements |
-| [Repository](https://github.com/founder12345/Health-hackathon) | Technical review at prior commit b77cce5 |
+| Publication et date | Résultat | Décision produit et limite |
+|---|---|---|
+| [OMS, lombalgie](https://www.who.int/news-room/fact-sheets/detail/low-back-pain), 19 juin 2023 | 619 millions de personnes concernées dans le monde en 2020 | Justifie le choix du dos pour Alex. Ne mesure ni la récurrence ni le marché français. |
+| [Cochrane, SMS](https://www.cochrane.org/evidence/CD007458_mobile-phone-messaging-reminders-attendance-healthcare-appointments), 2013 | Présence aux rendez-vous de 78,6 % avec SMS contre 67,8 % sans rappel | Tester un rappel facultatif. Un rendez-vous et un suivi numérique sont deux comportements différents. |
+| [Cochrane, vaccination](https://www.cochrane.org/fr/evidence/CD003941_do-strategies-remind-people-have-vaccinations-increase-number-people-who-receive-vaccinations), 2018 | Écart absolu moyen de 8 points en faveur des rappels, 55 études | Permet d’essayer un calendrier choisi par la personne. Ne pas extrapoler à toute prévention. |
+| [OMS, vieillissement](https://www.who.int/news-room/questions-and-answers/item/healthy-ageing-and-functional-ability), 2020 | La capacité fonctionnelle dépend aussi de l’environnement | Suivre une activité choisie et son contexte. Ce cadre ne valide aucune échelle maison. |
+| [Studenski et coll., JAMA](https://pubmed.ncbi.nlm.nih.gov/21205966/), janvier 2011 | Chez les 65 ans et plus, la vitesse de marche mesurée était associée à la survie | La mobilité mérite une place. Une autoévaluation à 45 ans ne prédit pas la survie. |
+| [Smith et coll., JAMA](https://pubmed.ncbi.nlm.nih.gov/15687311/), février 2005 | Les cliniciens signalaient une information manquante dans 13,6 % des consultations étudiées | Rendre visibles les lacunes du récit. Données américaines anciennes incluant examens et courriers, distinctes des oublis des patients. |
+| [Cochrane, questionnaires](https://www.cochrane.org/evidence/CD011589_using-patient-questionnaires-improving-clinical-management-and-outcomes), 2021 | Sur 116 essais, cinq évaluant la communication suggèrent une amélioration probable quand les réponses sont restituées | Tester la lisibilité du rapport auprès de soignants. Instruments et contextes différents de SIGNAL. |
+| [Pereira Gray et coll.](https://pubmed.ncbi.nlm.nih.gov/29959146/), juin 2018 | Dans 18 études sur 22, une meilleure continuité avec un médecin était associée à une mortalité moindre | Favoriser la transmission au médecin habituel. Données observationnelles, continuité relationnelle différente de la continuité documentaire. |
+| [Revue des NHS Health Checks](https://pubmed.ncbi.nlm.nih.gov/29203682/), décembre 2017 en ligne | Contraintes pratiques et perception de l’utilité influencent la participation | Montrer immédiatement l’usage du bilan et permettre de différer le questionnaire. Programme britannique, transfert incertain. |
 
-## Evidence status
-Public-health facts are distinct from product efficacy. Market reach, paid conversion, pricing, professional time savings, costs, churn, financing and all financial projections are assumptions. No customer interviews, paid contracts, clinical trials, production audits or confirmed financing established. No competitor usability testing performed. No personal health data should be included in this public repository.
+Hypothèse encore ouverte sur la mémoire des récidives. Donner deux histoires fictives équivalentes dans un ordre aléatoire avec notes libres puis SIGNAL ou inversement. Compter dates erronées, épisodes oubliés, limitations omises et temps de préparation. Une amélioration sur ce test ne démontrerait aucun effet clinique.
+
+[Insee, 13 janvier 2026](https://www.insee.fr/fr/statistiques/2381474) pour la population française. [OpenAI](https://openai.com/index/improving-health-intelligence-in-chatgpt/) rapporte plus de 230 millions de personnes par semaine sur les questions de santé et bien-être. Usage mondial, sans information sur la demande payante française. Écarter le rapprochement avec un sondage sur le diagnostic automatisé.

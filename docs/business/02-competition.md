@@ -1,31 +1,26 @@
-# 02 — Competition and defensibility
-[Index](README.md)
+# Comparaison des parcours grand public
 
-| Competitor | Existing value | Threat / proposed response |
-|---|---|---|
-| Guava | Body mapping, symptom tracking, records, AI consultation preparation, integrations | Highest direct overlap; specialize in simpler function-first workflows |
-| Bearable | Custom symptom/habit tracking, correlations and reports | Guided observation lifecycle; validate ease of use |
-| Manage My Pain | Pain tracking, functional impact and consultation reports | Broader preventive functional health, not pain alone |
-| CareClinic | General personal health management | Reduce complexity |
-| Ada, WebMD, Buoy | Symptom assessment / information | Documentation rather than diagnostic suggestions |
-| Mon espace santé | Free public records, messaging, prevention agenda | Complement formal records with everyday observations |
-| Doctolib and other LGCs | Professional workflows and existing distribution | Avoid replacement; explore interoperability |
-| Oura, Apple Health, Withings | Connected health and activity monitoring | No dedicated wearable needed |
-| Hinge Health | Digital musculoskeletal care | Do not claim equivalent treatment outcomes |
-| Paper diaries, notes, spreadsheets | Free and familiar | Demonstrate better structured information and reports |
+✓ = fonction décrite, ? = non établie sur les pages consultées, ≈ = fonction voisine. Les prix affichés ne mesurent pas la disposition à payer en France. IA désigne ici une synthèse personnelle, rappel désigne toute relance, même sans lien avec un épisode. Les descriptions commerciales ne prouvent aucune supériorité.
 
-## Pricing benchmarks (indicative, region/date dependent)
-Guava free / $8 monthly; Manage My Pain US $4.99–19.99 monthly; Oura €5.99 monthly plus hardware; Bearable freemium; Mon espace santé free. Recheck official listings before external use. See [sources](10-sources.md).
+| Produit et source | Carte | Évaluation | Historique | IA | Rappel | Fonction | Prévention | Rapport | Expérience, public et tarif |
+|---|---|---|---|---|---|---|---|---|---|
+| [Guava](https://guavahealth.com/symptom-tracker) | ✓ | ≈ | ✓ | ≈ | ≈ | ≈ | ≈ | ✓ | Dossier connecté, carte temporelle et partage. [Gratuit ou 8 $/mois, 78 $/an](https://guavahealth.com/plans) |
+| [Manage My Pain](https://apps.apple.com/us/app/manage-my-pain/id1444320523) | ≈ | ≈ | ✓ | ? | ≈ | ✓ | ? | ✓ | Douleur et activités importantes, achats intégrés |
+| [Bearable](https://bearable.app/) | ? | ≈ | ✓ | ? | ✓ | ≈ | ? | ≈ | Journal et corrélations pour symptômes récurrents, abonnement facultatif |
+| [Ada](https://ada.com/app/) | ? | ✓ | ≈ | ? | ? | ? | ? | ≈ | Questionnaire guidé gratuit pour une préoccupation |
+| [WebMD](https://apps.apple.com/us/app/webmd-symptom-checker/id295076329) | ? | ✓ | ✓ | ? | ✓ | ? | ≈ | ? | Grand public américain, recherche et rappels de médicaments, accès gratuit |
+| [Buoy](https://bannerhealth.buoyhealth.com/multi-symptom-checker/) | ? | ✓ | ? | ? | ? | ? | ? | ? | Conversation d’orientation, tarif non établi |
+| [CareClinic](https://start.careclinic.io/welcome) | ? | ≈ | ✓ | ? | ✓ | ≈ | ≈ | ? | Journal de traitements et rappels, tarif à confirmer |
+| [Santé Apple](https://support.apple.com/fr-fr/guide/iphone/iphe3d379c32/ios) | ? | ? | ✓ | ? | ≈ | ✓ | ≈ | ≈ | Tendances sur iPhone, application incluse |
+| [Oura](https://support.ouraring.com/hc/en-us/articles/4409086524819-Oura-Membership) | ? | ? | ✓ | ≈ | ? | ≈ | ≈ | ≈ | Sommeil et activité, bague et abonnement UE 5,99 €/mois |
+| [Withings+](https://support.withings.com/hc/fr/articles/8986672043153-Withings-FAQ) | ? | ? | ✓ | ≈ | ? | ≈ | ✓ | ≈ | Suivi connecté sur abonnement, tarif à confirmer |
+| [Function Health](https://www.functionhealth.com/familyplans) | ? | ? | ✓ | ? | ? | ? | ✓ | ≈ | Bilans biologiques sur adhésion, offres variables |
+| [ChatGPT](https://openai.com/index/improving-health-intelligence-in-chatgpt/) | ? | ≈ | ≈ | ✓ | ? | ≈ | ≈ | ≈ | Dialogue généraliste et synthèse, accès gratuit possible |
 
-## Differentiation hypotheses
-1. Function-first: focus on changes in everyday independence, not just symptom intensity.
-2. Closed-loop observation tracking: each concern retains linked updates and report context.
-3. Accessible visual onboarding and French preventive-care compatibility.
+## Trois raisons possibles de changer, à démontrer
 
-These are product hypotheses, not unique features. Guava already combines many core features. Test against competitor products using completion time, report usefulness, follow-up completion and user preference.
+1. Guava affiche déjà la carte dans le temps. Comparer le nombre de gestes pour retrouver deux épisodes distincts au même endroit, avec confirmation explicite du lien.
+2. Manage My Pain suit déjà les activités. Tester si reprendre les mots « rester assis en réunion » améliore le taux de réponse par rapport à une relance générique.
+3. Face à un texte libre ou une conversation, tester si le lecteur retrouve plus vite la première date, les périodes sans mesure et les limitations dans un bilan dont chaque phrase renvoie à une entrée.
 
-## Defensibility
-Body maps and external AI are easily copied. Potential long-term advantages: validated professional workflows, trusted distribution, localization, interoperability and superior usability. No confirmed moat or partnerships. Data portability must remain available. Never sell personal health information.
-
-## Five forces
-Existing rivalry, substitutes, buyer bargaining power and new entrant threat are high; supplier dependence is moderate. Keep deterministic summaries to reduce dependence on external AI. Main risks: low retention, weak willingness to pay, incumbent replication and free alternatives.
+Éviter de refaire les intégrations de Guava, le moteur d’orientation d’Ada ou les corrélations de Bearable. Les alternatives françaises incluent aussi Mon espace santé pour les documents et Doctolib pour le rendez-vous. La vraie concurrence est souvent une note gratuite. Si elle fait aussi bien, simplifier avant de monétiser.

@@ -16,7 +16,8 @@ import { buildFaceRegions, type FaceRegions } from './faceRegions';
 
 export interface BodyViewerOptions {
   modelUrl?: string;
-  onSelect?: (sel: Selection | null) => void;
+  /** `hint.lateral`: which side of the body's midline the tap landed on (person's sides). A suggestion only. */
+  onSelect?: (sel: Selection | null, hint?: { lateral: 'left' | 'right' | 'midline' }) => void;
   onHover?: (sel: Selection | null) => void;
   onReady?: () => void;
   onError?: (err: unknown) => void;
@@ -559,6 +560,7 @@ export function createBodyViewer(container: HTMLElement, opts: BodyViewerOptions
   /* picking */
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  let lastHitX = 0;
   const pick = (e: PointerEvent): Selection | null => {
     if (!body || !ids) return null;
     const r = renderer.domElement.getBoundingClientRect();
@@ -566,6 +568,7 @@ export function createBodyViewer(container: HTMLElement, opts: BodyViewerOptions
     raycaster.setFromCamera(ndc, camera);
     const hit = raycaster.intersectObject(body, false)[0];
     if (!hit || !hit.face) return null;
+    lastHitX = hit.point.x;
     const f = hit.face;
     // majority vote of the triangle's vertices
     const a = ids[f.a], b = ids[f.b], c = ids[f.c];
@@ -581,7 +584,9 @@ export function createBodyViewer(container: HTMLElement, opts: BodyViewerOptions
     if (moved > 6) return;
     const sel = pick(e);
     handle.select(sel);
-    opts.onSelect?.(sel);
+    // person's left is +x; a band of ~3 % of the height around the midline counts as "middle"
+    const lateral = Math.abs(lastHitX) < H * 0.03 ? 'midline' : lastHitX > 0 ? 'left' : 'right';
+    opts.onSelect?.(sel, sel ? { lateral } : undefined);
   };
   let lastHover = -1;
   const onMove = (e: PointerEvent) => {

@@ -4,7 +4,7 @@ You are integrating two finished features of SIGNAL into this app. Reproduce the
 
 | Feature | What it is | Detailed guide in this package |
 |---|---|---|
-| **Body map** | Holographic 3D body (male / female). Tap where it hurts → the area turns soft red with a thin outline, a panel lists the kinds of discomfort people describe there (never diagnoses). | `src/features/body-map/CLAUDE-INTEGRATION.md` |
+| **Body map** | Holographic 3D body (male / female). Tap where it hurts → the area is marked, the person describes it (sub-area, side, qualities, associated signs) and can add several places. Never diagnoses. | `src/features/body-map/CLAUDE-INTEGRATION.md` |
 | **Élias** | Small 3D doctor bust (104 × 132 px) living in the bottom-right corner; click → chat with safe, non-diagnostic answers and an emergency guard. | `src/features/assistant/CLAUDE-INTEGRATION.md` |
 
 They talk through one window event: the body map's "Ask Élias about this" button calls `askEliasAbout()` (`src/features/assistant/bridge.ts`), Élias listens and answers. Each works alone too.
@@ -26,7 +26,8 @@ The package mirrors the project layout: copy `src/` and `public/` over the proje
 ```
 src/features/assistant/   AssistantWidget.tsx, EliasAvatar.tsx, EliasFallback.tsx, eliasScene.ts,
                           assistantService.ts, assistant.css, bridge.ts
-src/features/body-map/    BodyMap.tsx, bodyScene.ts, faceRegions.ts, regions.ts, body-map.css
+src/features/body-map/    BodyMap.tsx, bodyScene.ts, faceRegions.ts, regions.ts, catalog.ts, observation.ts,
+                          urgent.ts, body-map.css
 public/models/            body.glb (male), body-female.glb (female)   → served at /models/
 public/draco/             draco_decoder.js, draco_decoder.wasm, draco_wasm_wrapper.js → served at /draco/
 ```
@@ -61,7 +62,8 @@ Set `VITE_ASSISTANT_ENDPOINT`. Request `POST { messages: { role: 'user' | 'assis
 
 ## Verify before saying it works
 - `npm run build` passes; three.js sits in lazy chunks; no 404 on `/models/*.glb` or `/draco/*`; no console errors.
-- Body appears in under 2 s; tap chest → "Chest", soft red area with a smooth outline; Back → lower back lights only its area; Male / Female keeps the selection.
+- Body appears in under 2 s; tap chest → "Chest · middle" with its urgent note; tap a knee → both places listed; Back → lower back lights only its area; Male / Female keeps the places.
+- Several places can't be saved in one `health_observations` row yet (one `body_region_id`): see docs/decisions/003 before wiring storage.
 - `?regions` in the URL colours every region (arms separate from torso, hands from thighs).
 - Élias visible bottom-right at 104 × 132 px; click opens chat; "I have chest pain" shows the emergency message.
 - "Ask Élias about this" on a selected area opens the chat with a question about it.

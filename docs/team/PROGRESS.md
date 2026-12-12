@@ -14,3 +14,4 @@
 | 2026-12-12 | Claude Code (Dastan) | Male model made modest (smoothed genitals, smaller glutes); per-triangle regions with clean borders + outline on the selected area; redeployed |
 | 2026-12-12 | Claude Code (Dastan) | Selection drawn as a smooth contour (surface-blurred mask, no staircase edges); body-map CLAUDE-INTEGRATION.md + teammate package |
 | 2026-12-12 | Claude Code (Dastan) | Female slimmer (~12 %), male less muscular; combined integration guide + zip script for teammates (body map + Élias); redeployed |
+| 2026-12-12 | Claude Code (Dastan) | Body map catalogue 1.0: sub-areas, person's laterality, several places, qualities vs signs, text-only choices, emergency line 15/112/114; female made realistic (less thin); decision 003 (multi-place storage needs observation_locations) |

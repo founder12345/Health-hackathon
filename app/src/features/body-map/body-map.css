@@ -150,18 +150,6 @@
 
 .bm-list { margin-top: auto; border-top: 1px solid var(--bm-line); padding-top: 12px; }
 .bm-list summary { cursor: pointer; font-size: 13px; color: var(--bm-muted); }
-.bm-list div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 180px; overflow: auto; }
-.bm-list button {
-  padding: 6px 10px;
-  border: 1px solid var(--bm-line);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--bm-ink);
-  font-family: inherit;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-.bm-list button:hover { border-color: var(--bm-teal); }
 
 button:focus-visible { outline: 3px solid rgba(47, 107, 100, 0.4); outline-offset: 2px; }
 
@@ -173,3 +161,53 @@ button:focus-visible { outline: 3px solid rgba(47, 107, 100, 0.4); outline-offse
   .bm-types { grid-template-columns: 1fr; }
   .bm-panel { padding: 18px; }
 }
+
+/* ---------------------------------------------------------------- catalogue extension */
+.bm-places ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.bm-places li { display: flex; align-items: center; border: 1px solid var(--bm-line); border-radius: 999px; background: #fff; }
+.bm-places li.on { border-color: var(--bm-red); background: #fdf1ef; }
+.bm-place {
+  border: 0; background: transparent; padding: 6px 4px 6px 12px; font-family: inherit; font-size: 12.5px;
+  color: var(--bm-ink); cursor: pointer; border-radius: 999px;
+}
+.bm-place--add { padding: 6px 12px; color: var(--bm-teal); font-weight: 600; }
+.bm-place__x {
+  display: grid; place-items: center; width: 26px; height: 26px; margin-right: 2px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--bm-muted); cursor: pointer;
+}
+.bm-place__x:hover { background: #eef0ec; color: var(--bm-ink); }
+.bm-offbody { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.bm-offbody button, .bm-list__row button {
+  padding: 6px 11px; border: 1px solid var(--bm-line); border-radius: 999px; background: #fff;
+  color: var(--bm-ink); font-family: inherit; font-size: 12.5px; cursor: pointer;
+}
+.bm-offbody button:hover, .bm-list__row button:hover { border-color: var(--bm-teal); }
+
+.bm-field { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
+.bm-field legend { padding: 0; margin-bottom: 8px; font-size: 13.5px; font-weight: 650; color: var(--bm-ink); }
+.bm-field legend span { font-weight: 400; color: var(--bm-muted); }
+.bm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bm-chips button {
+  padding: 7px 12px; border: 1px solid var(--bm-line); border-radius: 999px; background: #fff;
+  color: var(--bm-ink); font-family: inherit; font-size: 12.5px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.bm-chips button:hover { border-color: #c9d6d2; }
+.bm-chips button.on { border-color: var(--bm-teal); background: #e9f2ef; color: #1f4f49; font-weight: 600; }
+.bm-input {
+  width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid var(--bm-line); border-radius: 12px;
+  background: #fff; font-family: inherit; font-size: 13px; color: var(--bm-ink); resize: vertical;
+}
+.bm-input:focus { outline: 3px solid rgba(47, 107, 100, 0.25); border-color: var(--bm-teal); }
+.bm-more > summary { cursor: pointer; font-size: 12.5px; color: var(--bm-teal); font-weight: 600; list-style-position: inside; }
+.bm-more__body { display: grid; gap: 14px; margin-top: 10px; }
+.bm-more--block { border-top: 1px solid var(--bm-line); padding-top: 12px; }
+.bm-intensity { display: flex; align-items: center; gap: 10px; }
+.bm-intensity input { flex: 1; accent-color: var(--bm-teal); }
+.bm-intensity output { min-width: 18px; font-weight: 650; font-size: 14px; }
+.bm-link { border: 0; background: none; color: var(--bm-muted); font-family: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+
+.bm-list__body { display: grid; gap: 4px; margin-top: 10px; max-height: 260px; overflow: auto; }
+.bm-list__row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.bm-list__row span { flex: 1; color: var(--bm-ink); }
+.bm-sos { margin: 0; padding-top: 10px; border-top: 1px solid var(--bm-line); font-size: 12px; line-height: 1.45; color: var(--bm-muted); }
+.bm-sos strong { color: #8f3a2c; font-weight: 650; }

@@ -9,3 +9,4 @@
 | 2026-12-12 | Claude Code (Walker) | supabase/migrations/0001_init.sql (schema + RLS) and supabase/functions/summarize scaffold; decision 001 |
 | 2026-12-12 | Claude Code (Walker) | Decision: Dastan's body map supersedes ours; swap contract and list of screens to keep in docs/team/INTEGRATION.md |
 | 2026-12-12 | Claude Code (Walker) | Decision: feat/mvp-walker build is the base version of the app (supersedes earlier note); INTEGRATION.md updated |
+| 2026-12-12 | Codex | Added the longitudinal engine, shared TypeScript contract, fictional demo data, and automated verification on `feat/longevity-engine`. |

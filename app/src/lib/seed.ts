@@ -1,13 +1,11 @@
-// FICTIONAL demo data for "Alex", a 45-year-old office worker.
+// FICTIONAL demo data for "Alex Morgan", a 45-year-old office worker.
 // Every record here is synthetic and must be labelled as such in the UI.
-import { addDays, isoDate, startOfDay } from './dates'
-import type { AppState, FollowUp, FunctionalCheckin, HealthObservation } from './types'
+import { addDays, isoDate, startOfDay } from './dates.ts'
+import type { AppState, FollowUp, FunctionalCheckin, HealthObservation } from './types.ts'
 
-let n = 0
-const id = (p: string) => `${p}_demo_${++n}`
-
-export function buildDemoState(today = new Date()): AppState {
-  n = 0
+export function buildDemoState(today = new Date(), makeId?: (prefix: string) => string): AppState {
+  let sequence = 0
+  const id = makeId ?? ((prefix: string) => `${prefix}_demo_${++sequence}`)
   const base = startOfDay(today)
   const at = (days: number, hour = 9) => {
     const d = addDays(base, days)
@@ -90,7 +88,7 @@ export function buildDemoState(today = new Date()): AppState {
 
   return {
     version: 1,
-    profile: { displayName: 'Alex' },
+    profile: { displayName: 'Alex Morgan' },
     isDemo: true,
     clockOffsetDays: 0,
     observations: [neck, lb1, head, lb2, knee, lb3, wrist, lb4],

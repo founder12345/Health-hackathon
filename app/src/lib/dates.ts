@@ -8,18 +8,30 @@ export const startOfDay = (d: Date) => {
   return x
 }
 
+const displayDate = (input: Date | string) =>
+  typeof input === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input)
+    ? new Date(`${input}T12:00:00`)
+    : new Date(input)
+
 export const daysBetween = (a: Date | string, b: Date | string) =>
-  Math.round((startOfDay(new Date(b)).getTime() - startOfDay(new Date(a)).getTime()) / DAY)
+  Math.round((startOfDay(displayDate(b)).getTime() - startOfDay(displayDate(a)).getTime()) / DAY)
 
-const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', opts)
+const formatter = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('en-GB', options)
+  return (value: string | Date) => {
+    const date = displayDate(value)
+    return Number.isNaN(date.getTime()) ? 'Date unavailable' : format.format(date)
+  }
+}
 
-export const formatDate = (d: string | Date) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d))
-export const formatShort = (d: string | Date) => fmt({ day: 'numeric', month: 'short' }).format(new Date(d))
-export const formatWeekday = (d: string | Date) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d))
-export const formatMonth = (d: string | Date) => fmt({ month: 'long', year: 'numeric' }).format(new Date(d))
+export const formatDate = formatter({ day: 'numeric', month: 'short', year: 'numeric' })
+export const formatShort = formatter({ day: 'numeric', month: 'short' })
+export const formatWeekday = formatter({ weekday: 'long', day: 'numeric', month: 'short' })
+export const formatMonth = formatter({ month: 'long', year: 'numeric' })
 
 export const relativeDays = (from: string | Date, now: Date) => {
   const n = daysBetween(from, now)
+  if (!Number.isFinite(n)) return 'date unavailable'
   if (n === 0) return 'today'
   if (n === 1) return 'yesterday'
   if (n === -1) return 'tomorrow'

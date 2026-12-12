@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarClock, Plus, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BodyFigure, useRegionStatus } from '../components/BodyFigure'
+import { BodyFigure, BodyMapLegend, useRegionStatus } from '../components/BodyFigure'
 import { FunctionalCheckinModal } from '../components/FunctionalCheckinModal'
 import { FunctionalDashboard } from '../components/FunctionalDashboard'
 import { useDueFollowUps } from '../components/Layout'
@@ -12,19 +12,18 @@ import { daysBetween, formatShort, relativeDays } from '../lib/dates'
 import { regionPhrase } from '../lib/regions'
 import { useStore } from '../lib/store'
 import type { FollowUp, HealthObservation } from '../lib/types'
-import { Legend } from './BodyMapPage'
 
 export function Overview() {
-  const { state, now } = useStore()
+  const { state, now, mappedObservations } = useStore()
   const navigate = useNavigate()
   const due = useDueFollowUps()
-  const status = useRegionStatus(state.observations)
+  const status = useRegionStatus(mappedObservations)
   const [checkin, setCheckin] = useState(false)
   const [respond, setRespond] = useState<FollowUp | null>(null)
   const [detail, setDetail] = useState<HealthObservation | null>(null)
   const hour = now.getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
-  const open = state.observations.filter((o) => o.status !== 'resolved').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const open = mappedObservations.filter((o) => o.status !== 'resolved').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const upcoming = state.preventive
     .filter((p) => p.status === 'planned' && daysBetween(now, p.scheduledDate) >= 0)
     .sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))
@@ -98,7 +97,7 @@ export function Overview() {
             <BodyFigure view="back" status={status} compact className="h-56 w-28" />
           </Link>
           <div className="mt-2">
-            <Legend />
+            <BodyMapLegend />
           </div>
         </Card>
       </div>

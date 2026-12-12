@@ -10,7 +10,7 @@ import { useStore } from '../lib/store'
 import type { FollowUp, HealthObservation } from '../lib/types'
 
 export function FollowUps() {
-  const { state, now, dispatch, notify } = useStore()
+  const { state, now, dispatch, notify, snapshot } = useStore()
   const [params, setParams] = useSearchParams()
   const [respond, setRespond] = useState<FollowUp | null>(null)
   const [detail, setDetail] = useState<HealthObservation | null>(null)
@@ -26,16 +26,14 @@ export function FollowUps() {
   }, [params, setParams, state.followUps])
 
   const { due, upcoming, done } = useMemo(() => {
-    const valid = state.followUps.filter((f) => obs(f.observationId))
+    const rows = new Map(state.followUps.map((row) => [row.id, row]))
     return {
-      due: valid.filter((f) => f.status === 'scheduled' && new Date(f.scheduledAt) <= now).sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
-      upcoming: valid.filter((f) => f.status === 'scheduled' && new Date(f.scheduledAt) > now).sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt)),
-      done: valid.filter((f) => f.status === 'completed').sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? '')),
+      due: snapshot.reminders.due.map((row) => rows.get(row.id)!),
+      upcoming: snapshot.reminders.upcoming.map((row) => rows.get(row.id)!),
+      done: snapshot.reminders.completed.map((row) => rows.get(row.id)!).sort((a, b) => Date.parse(b.completedAt!) - Date.parse(a.completedAt!)),
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, now])
-
-  const recurring = state.observations.filter((o) => o.status !== 'resolved' && state.followUps.filter((f) => f.observationId === o.id && f.status === 'completed' && (f.progression === 'unchanged' || f.progression === 'worsened')).length >= 2)
+  }, [state.followUps, snapshot.reminders])
+  const recurring = snapshot.recurring.filter((row) => row.unresolvedObservationIds.length > 0)
 
   return (
     <div>
@@ -71,6 +69,7 @@ export function FollowUps() {
                       <p className="text-[14px] text-navy-900">
                         You recorded {regionPhrase(o.regionId)} discomfort {relativeDays(o.createdAt, now)}. How are you feeling today?
                       </p>
+                      {o.description && <p className="mt-1 text-[13px] text-navy-600">{o.description}</p>}
                       <p className="text-[12px] text-navy-500">Due {relativeDays(f.scheduledAt, now)}</p>
                     </div>
                     <Button variant="primary" onClick={() => setRespond(f)}>
@@ -93,7 +92,7 @@ export function FollowUps() {
                       <ProgressionDot p={f.progression!} />
                       <div className="min-w-0 flex-1">
                         <p className="text-[14px] font-medium first-letter:uppercase">
-                          {observationTitle(o)} · {PROGRESSION_LABEL[f.progression!].toLowerCase()}
+                          {observationTitle(o)} · {f.progression ? PROGRESSION_LABEL[f.progression].toLowerCase() : 'response recorded'}
                         </p>
                         <p className="truncate text-[12px] text-navy-400">
                           {formatDate(f.completedAt!)}
@@ -137,7 +136,7 @@ export function FollowUps() {
             <Card className="p-5">
               <SectionTitle title="Still unresolved" />
               <p className="mt-2 text-[13px] leading-relaxed text-navy-700">
-                {recurring.map((o) => observationTitle(o).toLowerCase()).join(', ')} {recurring.length === 1 ? 'has' : 'have'} been reported as unchanged or worse in several follow-ups. This may be worth discussing with a healthcare professional.
+                {recurring.length} recurring {recurring.length === 1 ? 'concern has' : 'concerns have'} observations that remain open in your records.
               </p>
             </Card>
           )}

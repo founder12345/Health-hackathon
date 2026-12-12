@@ -1,0 +1,78 @@
+{
+  "persona": { "name": "Alex", "age": 45, "fictional": true },
+  "asOf": "2026-12-12T18:00:00Z",
+  "input": {
+    "observations": [
+      {
+        "id": "obs-1",
+        "bodyRegion": "Lower back",
+        "symptom": "Discomfort",
+        "observedAt": "2026-11-25",
+        "reportedOnsetAt": "2026-11-24",
+        "reportedFrequency": "Occasional",
+        "discomfort": 6,
+        "dailyFunctioning": 5,
+        "note": "Getting up from a desk was difficult."
+      },
+      {
+        "id": "obs-2",
+        "bodyRegion": "Lower back",
+        "symptom": "Discomfort",
+        "observedAt": "2026-12-07",
+        "discomfort": 4,
+        "dailyFunctioning": 7,
+        "note": "Noticed it while sitting through a meeting."
+      },
+      {
+        "id": "obs-3",
+        "bodyRegion": "Shoulders",
+        "symptom": "Stiffness",
+        "observedAt": "2026-12-09",
+        "discomfort": 2
+      }
+    ],
+    "checkIns": [
+      {
+        "id": "check-1",
+        "observationId": "obs-1",
+        "recordedAt": "2026-11-28",
+        "discomfort": 2,
+        "dailyFunctioning": 8,
+        "reportedTrend": "improving"
+      },
+      {
+        "id": "check-2",
+        "observationId": "obs-1",
+        "recordedAt": "2026-12-01",
+        "discomfort": 0,
+        "dailyFunctioning": 9,
+        "status": "resolved",
+        "note": "Could get up from a desk comfortably."
+      },
+      {
+        "id": "check-3",
+        "observationId": "obs-2",
+        "recordedAt": "2026-12-10",
+        "discomfort": 5,
+        "dailyFunctioning": 6,
+        "reportedTrend": "worsening"
+      }
+    ],
+    "reminders": [
+      { "id": "rem-1", "observationId": "obs-1", "scheduledFor": "2026-11-28", "status": "completed", "completedAt": "2026-11-28" },
+      { "id": "rem-2", "observationId": "obs-2", "scheduledFor": "2026-12-12", "status": "pending" },
+      { "id": "rem-3", "observationId": "obs-3", "scheduledFor": "2026-12-15", "status": "pending" }
+    ],
+    "wellness": [
+      { "id": "well-1", "recordedAt": "2026-11-30", "mobility": 7, "energy": 6, "sleepQuality": 8, "physicalComfort": 7 },
+      { "id": "well-2", "recordedAt": "2026-12-10", "mobility": 6, "energy": 5, "physicalComfort": 6 }
+    ],
+    "preventiveEngagements": [
+      { "id": "prev-1", "recordedAt": "2026-12-07" }
+    ]
+  },
+  "reportOptions": {
+    "bodyRegions": ["Lower back"],
+    "questions": ["What details about these episodes would be helpful to record before my next appointment?"]
+  }
+}

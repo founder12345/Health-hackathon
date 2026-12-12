@@ -1,49 +1,46 @@
-# app/
-Frontend: React + TypeScript + Tailwind (Vite). The full SIGNAL MVP from the brief.
+# SIGNAL app
 
-## Run
-```bash
+React, TypeScript, Vite, Tailwind, and a hash router. The default configuration runs a fictional Alex demo in the browser. The app integrates the longevity engine for body-map states, timeline, functional dashboard, follow-ups, summaries, and printable reports.
+
+## Run locally
+
+Use Node.js 24 for the app and its TypeScript test files.
+
+```sh
 cd app
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # static build in app/dist (relative paths, hash routing)
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
 ```
 
-## What's inside
-| Page | Route | Brief feature |
-|---|---|---|
-| Overview | `#/` | Dashboard, AI summary card, due follow-ups, mini body map, functional health (F) |
-| Body Map | `#/body` | Interactive SVG map, front/back, 16 regions, left/right, list alternative (A) + check-in (B) |
-| Health Timeline | `#/timeline` | Chronological history, region filter, week/month/year, compare periods, intensity chart (D) |
-| Follow-Ups | `#/follow-ups` | Due/upcoming/completed, simulated notifications and time (E) |
-| Preventive Care | `#/preventive` | User-recorded calendar, no generated recommendations (G) |
-| Reports | `#/reports` | Consultation report, print / save as PDF, editable questions (H) + full summary (C) |
-| Settings | `#/settings` | Export / import / delete data, demo reset, safety & limitations |
+| Screen | Route |
+| --- | --- |
+| Overview and functional dashboard | `#/` |
+| Interactive body map and questionnaire | `#/body` |
+| Health timeline and period comparison | `#/timeline` |
+| Follow-ups and simulated reminders | `#/follow-ups` |
+| User-recorded preventive care | `#/preventive` |
+| Printable consultation report | `#/reports` |
+| Data export, reset, and demo settings | `#/settings` |
 
-## Code map
-```
-src/
-  lib/
-    types.ts      domain types (mirror supabase/migrations/0001_init.sql)
-    regions.ts    the 16 body regions
-    store.tsx     local-first store (reducer + localStorage), simulated clock, toasts
-    seed.ts       FICTIONAL demo profile "Alex", 45
-    insights.ts   descriptive summary engine (rule-based, traceable to records)
-    safety.ts     urgent-symptom screening list, emergency numbers, caveats
-    dates.ts      date helpers
-  components/     BodyFigure (SVG), CheckInFlow, Observation (detail, follow-up, consultation),
-                  FunctionalDashboard, SummaryCard, TrendChart, Layout, ui primitives
-  pages/          one file per route
-```
+## Two-minute demo
 
-## Demo script (≈2 min)
-1. Overview: fictional Alex, open observations, summary card flags recurring lower-back discomfort.
-2. Body Map → Back → Lower back → **Add observation**: safety check → ache → last few days → 7/10 → "Quite a bit" → save with a 3-day follow-up.
-3. Timeline shows the new entry and the intensity trend.
-4. Follow-Ups → **Check in** on the due one, then **Simulate 3 days**: the bell shows the new follow-up.
-5. Overview: functional check-in, then Reports → **Print / save as PDF**.
+1. Start on Overview with fictional Alex, age 45. Show recurring lower-back observations on the summary card and recorded functional changes on the charts.
+2. Open Body Map, turn to Back, select Lower back, and record a fictional observation through the questionnaire. Select a reminder interval.
+3. Find the new observation on Health Timeline. On Follow-Ups, advance the simulated clock and record a response.
+4. Return to Overview to see the recalculated counts. Open Reports, pick the region and time window, add a question, and use **Print / save as PDF**.
+5. Restore the fictional seed from Settings for the next demonstration.
 
-## Important limits
-- Data lives in the browser (localStorage). Supabase schema with RLS is ready in `supabase/migrations`; wiring the store to it is the next backend step.
-- The urgent-symptom list in `lib/safety.ts` is a **placeholder that has not been reviewed by a clinician**.
-- The summary engine is rule-based for reliability; `supabase/functions/summarize` is the LLM scaffold behind the same contract.
+If browser storage is blocked, the app continues in memory with a visible status message. The urgent-symptom prompts are the MVP's existing prototype copy and still require clinical review.
+
+## Optional database and AI
+
+The [Supabase setup](../supabase/README.md) enables the same journey against an isolated anonymous demo session. Copy [`.env.example`](.env.example) to `.env.local` and set `VITE_SIGNAL_SUPABASE_DEMO=true`, a dedicated demo URL, and its publishable key. Use `VITE_SIGNAL_AI=true` to allow a server-side AI summary request. The app always offers a descriptive summary from the same verified data. AI unavailability is labeled.
+
+## Verification and Vercel
+
+`npm run test:browser` runs the full Chromium journey against a running dev or preview server. Set `SIGNAL_TEST_URL` to override `http://127.0.0.1:3000/`, and use `SIGNAL_TEST_REMOTE=true` for the database and AI-unavailable workflow. Install Chromium with `npx playwright install chromium` or set `SIGNAL_CHROMIUM_PATH` to a system Chromium path. For `npm run test:backend`, point `SIGNAL_TEST_SUPABASE_URL` and `SIGNAL_TEST_SUPABASE_KEY` at a disposable local Supabase stack with the Edge Function running and provider secrets absent.
+
+For Vercel, use the Vite preset, set the root directory to `app`, and use `npm run build` with `dist` as the output directory. Set only the public variables from `.env.example` on Vercel. The hash router handles navigation through the static app shell. Supabase and the optional provider remain separate. Use the fictional browser demo config for a static-only deployment.

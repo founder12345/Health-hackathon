@@ -4,7 +4,6 @@ import { ObservationDetail, observationTitle, PROGRESSION_LABEL } from '../compo
 import { TrendChart } from '../components/TrendChart'
 import { Card, cx, Empty, inputCls, IntensityBadge, PageHeader, SectionTitle } from '../components/ui'
 import { daysBetween, formatDate, formatMonth } from '../lib/dates'
-import { dataPointsForRegion } from '../lib/insights'
 import { REGIONS, regionById } from '../lib/regions'
 import { useStore } from '../lib/store'
 import type { HealthObservation } from '../lib/types'
@@ -24,34 +23,35 @@ interface Event {
 }
 
 export function Timeline() {
-  const { state, now } = useStore()
+  const { state, now, snapshot, mappedObservations } = useStore()
   const [region, setRegion] = useState('all')
   const [period, setPeriod] = useState<Period>('month')
   const [detail, setDetail] = useState<HealthObservation | null>(null)
 
   const events = useMemo(() => {
     const ev: Event[] = []
-    const obsById = new Map(state.observations.map((o) => [o.id, o]))
-    for (const o of state.observations) {
-      ev.push({ id: o.id, date: o.createdAt, kind: 'observation', title: `${observationTitle(o)} · ${o.sensation.toLowerCase()}`, body: o.description, intensity: o.intensity, observation: o })
-    }
-    for (const f of state.followUps) {
-      const o = obsById.get(f.observationId)
-      if (!o || f.status !== 'completed') continue
-      ev.push({ id: f.id, date: f.completedAt!, kind: 'follow-up', title: `Follow-up: ${observationTitle(o)} · ${PROGRESSION_LABEL[f.progression!].toLowerCase()}`, body: f.notes, intensity: f.intensity, observation: o })
+    const obsById = new Map(mappedObservations.map((row) => [row.id, row]))
+    const responses = new Map(state.followUps.map((row) => [row.id, row]))
+    for (const event of snapshot.timeline) {
+      const o = obsById.get(event.observationId)!
+      const response = event.source === 'check-in' ? responses.get(event.id) : undefined
+      const title = event.source === 'observation' ? `${observationTitle(o)} · ${o.sensation.toLowerCase()}`
+        : `Follow-up: ${observationTitle(o)}${response?.progression ? ` · ${PROGRESSION_LABEL[response.progression].toLowerCase()}` : ''}`
+      ev.push({ id: `${event.source}:${event.id}`, date: event.recordedAt, kind: event.source === 'observation' ? 'observation' : 'follow-up',
+        title, body: event.note ?? undefined, intensity: event.discomfort ?? undefined, observation: o })
     }
     for (const c of state.consultations) {
       ev.push({ id: c.id, date: `${c.date}T12:00:00`, kind: 'consultation', title: `Consultation · ${c.professional}`, body: c.notes, observation: obsById.get(c.observationIds[0]) })
     }
     for (const p of state.preventive) {
-      if (p.status === 'completed') ev.push({ id: p.id, date: p.completedAt ?? `${p.scheduledDate}T12:00:00`, kind: 'preventive', title: `Preventive action completed · ${p.title}` })
+      if (p.status === 'completed' && p.completedAt) ev.push({ id: p.id, date: p.completedAt, kind: 'preventive', title: `Preventive action completed · ${p.title}` })
     }
     return ev
       .filter((e) => new Date(e.date) <= now)
       .filter((e) => region === 'all' || e.observation?.regionId === region)
       .filter((e) => daysBetween(e.date, now) <= PERIOD_DAYS[period])
       .sort((a, b) => b.date.localeCompare(a.date))
-  }, [state, now, region, period])
+  }, [state, now, region, period, snapshot, mappedObservations])
 
   const groups = useMemo(() => {
     const g = new Map<string, Event[]>()
@@ -77,27 +77,28 @@ export function Timeline() {
       return n >= from && n < to
     }
     const pick = (from: number, to: number) => {
-      const obs = state.observations.filter((o) => (region === 'all' || o.regionId === region) && inRange(o.createdAt, from, to))
-      const fus = state.followUps.filter((f) => f.status === 'completed' && inRange(f.completedAt!, from, to) && (region === 'all' || state.observations.find((o) => o.id === f.observationId)?.regionId === region))
-      const ints = [...obs.map((o) => o.intensity), ...fus.map((f) => f.intensity ?? 0)]
-      return { obs: obs.length, fus: fus.length, avg: ints.length ? ints.reduce((a, b) => a + b, 0) / ints.length : null }
+      const rows = snapshot.timeline.filter((row) => (region === 'all' || row.bodyRegion === region) && inRange(row.recordedAt, from, to))
+      const obs = rows.filter((row) => row.source === 'observation').length
+      const scores = rows.flatMap((row) => row.discomfort === null ? [] : [row.discomfort])
+      return { obs, fus: rows.length - obs, avg: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null }
     }
     return { days, current: pick(0, days), previous: pick(days, days * 2) }
-  }, [state, now, region, period])
+  }, [snapshot.timeline, now, region, period])
 
   const chartSeries = useMemo(() => {
-    const regionIds = region === 'all' ? [...new Set(state.observations.map((o) => o.regionId))] : [region]
-    const ranked = regionIds
-      .map((r) => ({ r, pts: dataPointsForRegion(state, r).filter((p) => new Date(p.date) <= now && daysBetween(p.date, now) <= Math.max(PERIOD_DAYS[period], 30)) }))
-      .filter((x) => x.pts.length > 1)
+    const records = snapshot.timeline.filter((row) => (region === 'all' || row.bodyRegion === region) &&
+      daysBetween(row.recordedAt, now) <= PERIOD_DAYS[period])
+    const ranked = [...new Set(records.map((row) => row.bodyRegion))]
+      .map((r) => ({ r, pts: records.filter((row) => row.bodyRegion === r) }))
+      .filter(({ pts }) => pts.some((row) => row.discomfort !== null))
       .sort((a, b) => b.pts.length - a.pts.length)
       .slice(0, 4)
     return ranked.map((x, i) => ({
       label: regionById(x.r).name,
       color: COLORS[i],
-      points: x.pts.map((p) => ({ date: p.date, value: p.intensity, hollow: p.kind === 'follow-up' })),
+      points: x.pts.map((p) => ({ date: p.recordedAt, value: p.discomfort, hollow: p.source === 'check-in' })),
     }))
-  }, [state, now, region, period])
+  }, [snapshot.timeline, now, region, period])
 
   return (
     <div>
@@ -106,7 +107,7 @@ export function Timeline() {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <select className={cx(inputCls, 'sm:w-56')} value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Filter by body region">
           <option value="all">All body regions</option>
-          {REGIONS.filter((r) => state.observations.some((o) => o.regionId === r.id)).map((r) => (
+          {REGIONS.filter((r) => mappedObservations.some((o) => o.regionId === r.id)).map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
             </option>

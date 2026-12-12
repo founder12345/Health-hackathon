@@ -1,0 +1,26 @@
+{
+  "name": "@signal/longevity-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./demo": {
+      "types": "./dist/demo.d.ts",
+      "default": "./dist/demo.js"
+    }
+  },
+  "files": ["dist", "README.md", "examples"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "example": "npm run build --silent && node examples/run.mjs",
+    "demo": "npm run build --silent && node examples/profiles.mjs"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

@@ -1,5 +1,5 @@
 import { AlertTriangle, ArrowLeft, Check, Phone } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { daysBetween, isoDate, addDays, relativeDays } from '../lib/dates'
 import { regionById, regionPhrase } from '../lib/regions'
 import { EMERGENCY_NUMBERS, FOLLOWUP_CAVEAT, redFlagsFor } from '../lib/safety'
@@ -56,7 +56,8 @@ export function CheckInFlow({ regionId, initialSide, onDone, onCancel }: Props) 
   const [trend, setTrend] = useState<Trend | ''>('')
   const [routine, setRoutine] = useState<string[]>([])
   const [discussed, setDiscussed] = useState<boolean | null>(null)
-  const [followIn, setFollowIn] = useState(3)
+  const [followIn, setFollowIn] = useState(0)
+  const submitted = useRef(false)
 
   // Adaptive path: skip questions whose answers we already know.
   const startedToday = onset === 'today' || (onset === 'custom' && customDate === isoDate(now))
@@ -79,6 +80,8 @@ export function CheckInFlow({ regionId, initialSide, onDone, onCancel }: Props) 
   }
 
   const save = () => {
+    if (submitted.current) return
+    submitted.current = true
     const nowIso = now.toISOString()
     const observation: HealthObservation = {
       id: uid('obs'),
@@ -93,6 +96,7 @@ export function CheckInFlow({ regionId, initialSide, onDone, onCancel }: Props) 
       routineChanges: routine.filter((r) => r !== 'Nothing I can think of'),
       functionalImpact: impact as FunctionalImpact,
       trend: (trend || 'unchanged') as Trend,
+      initialTrend: trend || null,
       discussedWithProfessional: !!discussed,
       status: trend === 'improving' ? 'improving' : 'active',
       createdAt: nowIso,
@@ -100,7 +104,7 @@ export function CheckInFlow({ regionId, initialSide, onDone, onCancel }: Props) 
       notes: [],
     }
     dispatch({ type: 'ADD_OBSERVATION', observation, followUpInDays: followIn || null })
-    notify('Observation saved', followIn ? `We'll check in with you ${FOLLOW.find((f) => f.days === followIn)?.label.toLowerCase()}.` : 'Added to your health timeline.')
+    notify('Observation recorded', followIn ? `We'll check in with you ${FOLLOW.find((f) => f.days === followIn)?.label.toLowerCase()}.` : 'Added to your health timeline.')
     onDone(observation)
   }
 

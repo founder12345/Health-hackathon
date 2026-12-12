@@ -17,25 +17,25 @@ export const NAV = [
   { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ]
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
   return (
     <div className={cx('flex items-center gap-2.5', className)}>
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden>
         <rect width="28" height="28" rx="8" fill="#14213d" />
         <path d="M5 15h4l2.5-6 4 11 2.5-5H23" fill="none" stroke="#8fcbc3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="text-[15px] font-semibold tracking-[0.14em] text-navy-900">SIGNAL</span>
+      <span className={cx("text-[15px] font-semibold tracking-[0.14em] text-navy-900", compact && "max-[420px]:sr-only")}>SIGNAL</span>
     </div>
   )
 }
 
 export function useDueFollowUps() {
-  const { state, now } = useStore()
-  return state.followUps
-    .filter((f) => f.status === 'scheduled' && new Date(f.scheduledAt) <= now)
-    .map((f) => ({ followUp: f, observation: state.observations.find((o) => o.id === f.observationId)! }))
-    .filter((x) => x.observation)
-    .sort((a, b) => a.followUp.scheduledAt.localeCompare(b.followUp.scheduledAt))
+  const { state, snapshot } = useStore()
+  const observations = new Map(state.observations.map((row) => [row.id, row]))
+  const reminders = new Map(state.followUps.map((row) => [row.id, row]))
+  return snapshot.reminders.due.map((row) => ({
+    followUp: reminders.get(row.id)!, observation: observations.get(row.observationId)!,
+  }))
 }
 
 function ClockControl() {
@@ -49,7 +49,7 @@ function ClockControl() {
       <span className="px-2 text-navy-500">
         <span className="hidden sm:inline">{formatWeekday(now)}</span>
         <span className="hidden min-[400px]:inline sm:hidden">{now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
-        {state.clockOffsetDays > 0 && <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-600">simulated +{state.clockOffsetDays}d</span>}
+        {state.clockOffsetDays > 0 && <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-600" aria-label={`Simulated time: plus ${state.clockOffsetDays} days`}><span className="hidden sm:inline">simulated </span>+{state.clockOffsetDays}d</span>}
       </span>
       <button onClick={() => advance(1)} className="flex items-center gap-1 rounded-md px-2 py-1 font-medium text-navy-700 hover:bg-navy-100" title="Simulate one day passing">
         <FastForward size={13} /> 1d
@@ -176,7 +176,7 @@ export function Layout({ children }: { children: ReactNode }) {
           {state.isDemo && (
             <div className="rounded-xl border border-amber-200 bg-amber-100/60 p-3 text-[12px] text-amber-600">
               <p className="font-semibold">Fictional demo data</p>
-              <p className="mt-0.5 text-navy-700">"Alex", 45, is a synthetic profile. No real health records are used.</p>
+              <p className="mt-0.5 text-navy-700">Alex Morgan, 45, is a fictional office worker tracking mobility and independence.</p>
             </div>
           )}
           <p className="px-1 text-[11px] leading-relaxed text-navy-400">{SAFETY_LINE}</p>
@@ -185,7 +185,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       {/* Top bar */}
       <div className="no-print sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur sm:px-8">
-        <Logo className="lg:hidden" />
+        <Logo className="shrink-0 lg:hidden" compact />
         <div className="hidden lg:block" />
         <div className="flex items-center gap-2">
           <ClockControl />

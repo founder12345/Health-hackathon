@@ -1,4 +1,4 @@
-import type { BodyView } from './types'
+import type { BodyView } from './types.ts'
 
 export interface BodyRegion {
   id: string

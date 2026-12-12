@@ -37,8 +37,8 @@ const COLORS = {
   ivory: '#f6f3ea',
   scrub: '#2f6b64',
   scrubDark: '#24544e',
-  frame: '#3d4f4c',
-  iris: '#5c4636',
+  frame: '#6a5d52',
+  iris: '#6e4a2f',
   metal: '#c3ccc9',
   steth: '#3f5753',
   leather: '#3f6259',
@@ -478,8 +478,8 @@ function buildElias(): Rig {
   /* head */
   const head = new THREE.Group();
   head.name = 'Head';
-  head.position.set(0, 1.505, 0.01);
-  head.scale.setScalar(1.08);
+  head.position.set(0, 1.525, 0.015);
+  head.scale.setScalar(1.18);
   torso.add(head);
   mesh(headGeometry(), skinMat, 'Face', head);
 
@@ -497,19 +497,20 @@ function buildElias(): Rig {
   const irisMat = mat(COLORS.iris, 0.4);
   const pupilMat = mat('#141414', 0.3);
   const lidMat = mat(COLORS.skin, 0.62);
-  const EYE_R = 0.026;
+  const EYE_R = 0.029;
   for (const s of [-1, 1]) {
     const eye = new THREE.Group();
     eye.name = 'Eye';
     eye.position.set(s * 0.061, 0.0215, 0.153);
     head.add(eye);
     mesh(new THREE.SphereGeometry(EYE_R, 24, 18), scleraMat, 'Sclera', eye);
-    const iris = mesh(new THREE.CircleGeometry(EYE_R * 0.56, 24), irisMat, 'Iris', eye);
+    const iris = mesh(new THREE.CircleGeometry(EYE_R * 0.64, 28), irisMat, 'Iris', eye);
     iris.position.z = EYE_R * 0.97;
-    const pupil = mesh(new THREE.CircleGeometry(EYE_R * 0.24, 20), pupilMat, 'Pupil', eye);
+    const pupil = mesh(new THREE.CircleGeometry(EYE_R * 0.3, 20), pupilMat, 'Pupil', eye);
     pupil.position.z = EYE_R * 0.985;
-    const glint = mesh(new THREE.CircleGeometry(EYE_R * 0.09, 12), mat('#ffffff', 0.1, 0, { emissive: '#ffffff', emissiveIntensity: 0.6 }), 'Glint', eye);
-    glint.position.set(-EYE_R * 0.18, EYE_R * 0.2, EYE_R * 0.995);
+    const glintMat = mat('#ffffff', 0.1, 0, { emissive: '#ffffff', emissiveIntensity: 0.9 });
+    const glint = mesh(new THREE.CircleGeometry(EYE_R * 0.16, 14), glintMat, 'Glint', eye);
+    glint.position.set(-EYE_R * 0.2, EYE_R * 0.22, EYE_R * 0.995);
     eyes.push(eye);
 
     const lid = mesh(new THREE.SphereGeometry(EYE_R * 1.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), lidMat, 'Upper lid', head);
@@ -517,21 +518,18 @@ function buildElias(): Rig {
     lids.push(lid);
     const lower = mesh(new THREE.SphereGeometry(EYE_R * 1.07, 24, 8, 0, Math.PI * 2, Math.PI * 0.68, Math.PI * 0.32), lidMat, 'Lower lid', head);
     lower.position.copy(eye.position);
-    lower.rotation.x = -0.25;
+    lower.rotation.x = -0.42;
     // brows
     mesh(
-      sweep([[s * 0.026, 0.07, 0.19], [s * 0.055, 0.079, 0.189], [s * 0.084, 0.075, 0.176], [s * 0.102, 0.064, 0.16]], (t) => 0.0085 * (1 - 0.45 * t), { radial: 8, segments: 16, flatten: 0.55 }),
+      sweep([[s * 0.028, 0.08, 0.19], [s * 0.056, 0.089, 0.188], [s * 0.084, 0.085, 0.175], [s * 0.1, 0.075, 0.16]], (t) => 0.0068 * (1 - 0.4 * t), { radial: 8, segments: 16, flatten: 0.55 }),
       hairDarkMat,
       'Eyebrow',
       head,
     );
   }
 
-  // mouth line + gentle smile creases
-  mesh(sweep([[-0.038, -0.099, 0.165], [-0.015, -0.105, 0.174], [0.015, -0.105, 0.174], [0.038, -0.099, 0.165]], () => 0.0028, { radial: 6, segments: 16 }), mat(COLORS.lip, 0.6), 'Mouth', head);
-  for (const s of [-1, 1]) {
-    mesh(sweep([[s * 0.05, -0.04, 0.155], [s * 0.058, -0.07, 0.152], [s * 0.054, -0.098, 0.15]], () => 0.0022, { radial: 6, segments: 12 }), mat(COLORS.skinShade, 0.7), 'Smile line', head);
-  }
+  // warm smile
+  mesh(sweep([[-0.044, -0.088, 0.163], [-0.022, -0.103, 0.173], [0.022, -0.103, 0.173], [0.044, -0.088, 0.163]], (t) => 0.0026 + 0.0012 * Math.sin(t * Math.PI), { radial: 6, segments: 16 }), mat(COLORS.lip, 0.6), 'Mouth', head);
 
   // glasses: soft rounded-rectangle rims
   for (const s of [-1, 1]) {
@@ -549,7 +547,7 @@ function buildElias(): Rig {
     shape.lineTo(-w, -h + r);
     shape.quadraticCurveTo(-w, -h, -w + r, -h);
     const pts = shape.getSpacedPoints(64).map((p) => new THREE.Vector3(p.x, p.y, 0));
-    const rim = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.0028, 8, true), frameMat, 'Glasses rim', head);
+    const rim = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.0021, 8, true), frameMat, 'Glasses rim', head);
     rim.position.set(s * 0.062, 0.02, 0.19);
     rim.rotation.y = s * 0.12;
     const lens = mesh(new THREE.ShapeGeometry(shape, 12), mat('#dfeff0', 0.05, 0, { transparent: true, opacity: 0.16 }), 'Lens', head);
@@ -684,20 +682,20 @@ export function createElias(container: HTMLElement, options: EliasOptions = {}):
   scene.environment = envTex;
   scene.environmentIntensity = 0.55;
 
-  scene.add(new THREE.HemisphereLight('#fffaf2', '#a89a8c', 0.85));
-  const key = new THREE.DirectionalLight('#fff1e0', 2.1);
+  scene.add(new THREE.HemisphereLight('#fffaf2', '#b8a898', 1.05));
+  const key = new THREE.DirectionalLight('#fff1e0', 1.8);
   key.position.set(-1.6, 2.6, 2.4);
   scene.add(key);
-  const fill = new THREE.DirectionalLight('#d8ecf0', 0.7);
-  fill.position.set(2, 1.4, 1.5);
+  const fill = new THREE.DirectionalLight('#eef6f6', 1.05);
+  fill.position.set(1.4, 1.5, 2.6);
   scene.add(fill);
   const rim = new THREE.DirectionalLight('#ffffff', 1.1);
   rim.position.set(0.8, 2.2, -2.5);
   scene.add(rim);
 
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 20);
-  camera.position.set(0, 1.3, 3.25);
-  camera.lookAt(0, 1.1, 0);
+  camera.position.set(0, 1.38, 3.25);
+  camera.lookAt(0, 1.2, 0);
 
   const rig = buildElias();
   scene.add(rig.root);
@@ -708,7 +706,7 @@ export function createElias(container: HTMLElement, options: EliasOptions = {}):
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // keep the whole bust in frame on narrow containers
-    const vFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(11.2)) * Math.max(1, 0.78 / camera.aspect));
+    const vFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(10)) * Math.max(1, 0.78 / camera.aspect));
     camera.fov = THREE.MathUtils.radToDeg(vFov);
     camera.updateProjectionMatrix();
     render();
@@ -732,7 +730,7 @@ export function createElias(container: HTMLElement, options: EliasOptions = {}):
     pointerAt = clock.elapsedTime;
   };
 
-  const lidAngle = (open: number) => -0.5 + (1 - open) * 1.15;
+  const lidAngle = (open: number) => -0.34 + (1 - open) * 1.0;
 
   function pose(t: number, dt: number) {
     // breathing — barely perceptible

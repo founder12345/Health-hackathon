@@ -29,4 +29,4 @@ Set `VITE_ASSISTANT_ENDPOINT` to a Supabase Edge Function URL.
 Without the variable, a local non-diagnostic knowledge base answers (demo always works offline).
 
 ## Budget
-Élias chunk: ~530 kB min / ~140 kB gzip (three.js included), loaded after first paint. ~45k triangles, 30 fps cap, paused when hidden or offscreen, pixel ratio ≤ 2.
+Widget size: 104 × 132 px (92 × 116 on phones). Élias chunk: ~530 kB min / ~140 kB gzip (three.js included), loaded after first paint. ~45k triangles, 30 fps cap, paused when hidden or offscreen, pixel ratio ≤ 2.

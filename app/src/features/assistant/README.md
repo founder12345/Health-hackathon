@@ -1,5 +1,7 @@
 # Assistant — Élias (Member 2)
 
+Integrating elsewhere? Give `CLAUDE-INTEGRATION.md` (+ this folder) to your Claude.
+
 3D bust companion living in the bottom-right corner. Click it to open the chat.
 
 | File | Role |

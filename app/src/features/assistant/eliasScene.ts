@@ -38,7 +38,7 @@ const COLORS = {
   scrub: '#2f6b64',
   scrubDark: '#24544e',
   frame: '#6a5d52',
-  iris: '#6e4a2f',
+  iris: '#6f4e35',
   metal: '#c3ccc9',
   steth: '#3f5753',
   leather: '#3f6259',
@@ -493,9 +493,9 @@ function buildElias(): Rig {
   // eyes: eyeball group (gaze) + eyelids (blink)
   const eyes: THREE.Group[] = [];
   const lids: THREE.Mesh[] = [];
-  const scleraMat = mat('#fbf8f2', 0.35);
-  const irisMat = mat(COLORS.iris, 0.4);
-  const pupilMat = mat('#141414', 0.3);
+  const scleraMat = mat('#efe8de', 0.75);
+  const irisMat = mat(COLORS.iris, 0.7);
+  const pupilMat = mat('#2b1f18', 0.7);
   const lidMat = mat(COLORS.skin, 0.62);
   const EYE_R = 0.029;
   for (const s of [-1, 1]) {
@@ -506,10 +506,10 @@ function buildElias(): Rig {
     mesh(new THREE.SphereGeometry(EYE_R, 24, 18), scleraMat, 'Sclera', eye);
     const iris = mesh(new THREE.CircleGeometry(EYE_R * 0.64, 28), irisMat, 'Iris', eye);
     iris.position.z = EYE_R * 0.97;
-    const pupil = mesh(new THREE.CircleGeometry(EYE_R * 0.3, 20), pupilMat, 'Pupil', eye);
+    const pupil = mesh(new THREE.CircleGeometry(EYE_R * 0.26, 20), pupilMat, 'Pupil', eye);
     pupil.position.z = EYE_R * 0.985;
-    const glintMat = mat('#ffffff', 0.1, 0, { emissive: '#ffffff', emissiveIntensity: 0.9 });
-    const glint = mesh(new THREE.CircleGeometry(EYE_R * 0.16, 14), glintMat, 'Glint', eye);
+    const glintMat = mat('#fffaf2', 0.6, 0, { transparent: true, opacity: 0.55 });
+    const glint = mesh(new THREE.CircleGeometry(EYE_R * 0.09, 14), glintMat, 'Glint', eye);
     glint.position.set(-EYE_R * 0.2, EYE_R * 0.22, EYE_R * 0.995);
     eyes.push(eye);
 
@@ -518,7 +518,7 @@ function buildElias(): Rig {
     lids.push(lid);
     const lower = mesh(new THREE.SphereGeometry(EYE_R * 1.07, 24, 8, 0, Math.PI * 2, Math.PI * 0.68, Math.PI * 0.32), lidMat, 'Lower lid', head);
     lower.position.copy(eye.position);
-    lower.rotation.x = -0.42;
+    lower.rotation.x = -0.5;
     // brows
     mesh(
       sweep([[s * 0.028, 0.08, 0.19], [s * 0.056, 0.089, 0.188], [s * 0.084, 0.085, 0.175], [s * 0.1, 0.075, 0.16]], (t) => 0.0068 * (1 - 0.4 * t), { radial: 8, segments: 16, flatten: 0.55 }),
@@ -730,7 +730,7 @@ export function createElias(container: HTMLElement, options: EliasOptions = {}):
     pointerAt = clock.elapsedTime;
   };
 
-  const lidAngle = (open: number) => -0.34 + (1 - open) * 1.0;
+  const lidAngle = (open: number) => -0.26 + (1 - open) * 0.95;
 
   function pose(t: number, dt: number) {
     // breathing — barely perceptible

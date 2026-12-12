@@ -13,6 +13,10 @@
     "firstObservedAt": "2026-11-25T00:00:00.000Z",
     "latestObservedAt": "2026-12-07T00:00:00.000Z",
     "daysSinceFirstObservation": 17,
+    "observationIds": [
+      "obs-1",
+      "obs-2"
+    ],
     "unresolvedObservationIds": [
       "obs-2"
     ],
@@ -34,6 +38,7 @@
     "bodyRegion": "Lower back",
     "symptom": "Discomfort",
     "status": "unresolved",
+    "statusConflictsAt": [],
     "reportedOnsetAt": null,
     "reportedFrequency": null,
     "history": [

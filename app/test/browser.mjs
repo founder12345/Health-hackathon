@@ -26,6 +26,12 @@ try {
   await go()
   await present(page.getByRole('heading', { name: /Good .*Alex/ }))
   await present(page.getByText('Recurring concerns', { exact: true }))
+  const resolvedCount = async () => {
+    const label = page.getByText('Resolved observations', { exact: true })
+    await present(label)
+    return Number(await label.locator('..').locator('p').last().innerText())
+  }
+  const resolvedAtStart = await resolvedCount()
   await page.getByLabel('Chart period').selectOption('monthly')
   await page.getByLabel('Chart period').selectOption('yearly')
   await page.getByLabel('Chart period').selectOption('weekly')
@@ -110,6 +116,8 @@ try {
   await button('Save check-in', followUp).click()
   await present(page.getByText('Follow-up recorded', { exact: true }))
   await saved()
+  await go()
+  assert.equal(await resolvedCount(), resolvedAtStart + 1)
   await go('timeline')
   await page.getByText('Fictional demo journey observation', { exact: true }).click()
   const details = page.getByRole('dialog')

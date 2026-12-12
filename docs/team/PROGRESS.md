@@ -5,3 +5,7 @@
 | 2026-12-12 | Claude Code (Dastan) | Repo initialised: brief, README, agent rules, .gitignore |
 | 2026-12-12 | Claude Code (Dastan) | Member 2 = Dastan (frontend, body map, assistant), branch feat/frontend-design |
 | 2026-12-12 | Claude Code (Dastan) | Repo reorganised into docs/ app/ supabase/ design/ scripts/ with READMEs |
+| 2026-12-12 | Claude Code (Walker) | Full MVP in app/ on feat/mvp-walker: body map, check-in with urgent-symptom screen, timeline, follow-ups + simulated time, functional dashboard, preventive care, printable report, settings; fictional demo data |
+| 2026-12-12 | Claude Code (Walker) | supabase/migrations/0001_init.sql (schema + RLS) and supabase/functions/summarize scaffold; decision 001 |
+| 2026-12-12 | Claude Code (Walker) | Decision: Dastan's body map supersedes ours; swap contract and list of screens to keep in docs/team/INTEGRATION.md |
+| 2026-12-12 | Claude Code (Walker) | Decision: feat/mvp-walker build is the base version of the app (supersedes earlier note); INTEGRATION.md updated |

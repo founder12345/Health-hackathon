@@ -1,0 +1,128 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-line: #e7e4dd;
+  --color-line-strong: #d6d2c8;
+
+  --color-navy-950: #0f1a33;
+  --color-navy-900: #14213d;
+  --color-navy-700: #2d3b5c;
+  --color-navy-500: #5a6683;
+  --color-navy-400: #7d879f;
+  --color-navy-300: #a6adbf;
+  --color-navy-100: #eceef3;
+
+  --color-teal-700: #23655f;
+  --color-teal-600: #2f7f78;
+  --color-teal-500: #3f978f;
+  --color-teal-200: #bfe0db;
+  --color-teal-100: #e2f1ee;
+  --color-teal-50: #f1f8f6;
+
+  --color-sage-600: #6f8a7a;
+  --color-sage-400: #a6b9ad;
+  --color-sage-100: #edf2ee;
+
+  --color-amber-600: #b77d22;
+  --color-amber-500: #d49a3a;
+  --color-amber-200: #f1d9a8;
+  --color-amber-100: #fbf1de;
+
+  --color-alert-700: #9b3a2f;
+  --color-alert-600: #b4473a;
+  --color-alert-100: #f9e7e3;
+
+  --shadow-soft: 0 1px 2px rgb(20 33 61 / 0.04), 0 4px 16px rgb(20 33 61 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(20 33 61 / 0.05), 0 12px 32px rgb(20 33 61 / 0.1);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-navy-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.region-shape {
+  transition: fill 160ms ease, stroke 160ms ease, opacity 160ms ease;
+  cursor: pointer;
+}
+.region-shape:focus {
+  outline: none;
+}
+.region-shape:focus-visible {
+  stroke: var(--color-teal-600);
+  stroke-width: 2.5;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+input[type='range'] {
+  accent-color: var(--color-teal-600);
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
+.print-only {
+  display: none;
+}

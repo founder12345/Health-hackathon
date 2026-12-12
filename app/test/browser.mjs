@@ -24,7 +24,7 @@ async function saved() {
 
 try {
   await go()
-  await present(page.getByRole('heading', { name: /Good .*Alex/ }))
+  await present(page.getByRole('heading', { name: /Good .*Alex Morgan/ }))
   await present(page.getByText('Recurring concerns', { exact: true }))
   const resolvedCount = async () => {
     const label = page.getByText('Resolved observations', { exact: true })
@@ -64,7 +64,7 @@ try {
     })
     await present(page.getByText('Import failed', { exact: true }))
     await go()
-    await present(page.getByRole('heading', { name: /Good .*Alex/ }))
+    await present(page.getByRole('heading', { name: /Good .*Alex Morgan/ }))
   }
 
   await go('body')
@@ -157,7 +157,7 @@ try {
   await button('Reset to demo data').click()
   await saved()
   await go()
-  await present(page.getByRole('heading', { name: /Good .*Alex/ }))
+  await present(page.getByRole('heading', { name: /Good .*Alex Morgan/ }))
   if (remote) {
     await page.route('**/rest/v1/rpc/read_signal_demo', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 600))
@@ -172,18 +172,18 @@ try {
     await present(page.getByText('The demo database is unavailable.', { exact: true }))
     await page.unroute('**/rest/v1/rpc/read_signal_demo')
     await button('Use browser demo').click()
-    await present(page.getByRole('heading', { name: /Good .*Alex/ }))
+    await present(page.getByRole('heading', { name: /Good .*Alex Morgan/ }))
   }
   assert.deepEqual(errors, [])
   if (process.env.SIGNAL_TEST_PRODUCTION === 'true') {
     const fresh = await browser.newPage()
     await fresh.route('**/assets/Reports-*.js', (route) => route.abort())
     await fresh.goto(base)
-    await present(fresh.getByRole('heading', { name: /Good .*Alex/ }))
+    await present(fresh.getByRole('heading', { name: /Good .*Alex Morgan/ }))
     await fresh.getByRole('link', { name: 'Reports', exact: true }).click()
     await present(fresh.getByRole('heading', { name: 'This screen is unavailable' }))
     await fresh.getByRole('link', { name: 'Overview', exact: true }).click()
-    await present(fresh.getByRole('heading', { name: /Good .*Alex/ }))
+    await present(fresh.getByRole('heading', { name: /Good .*Alex Morgan/ }))
   }
   console.log(`Browser journey passed (${remote ? 'Supabase' : 'browser storage'}), including refresh, print, mobile, and scoped reset.`)
 } finally {

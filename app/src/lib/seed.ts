@@ -1,4 +1,4 @@
-// FICTIONAL demo data for "Alex", a 45-year-old office worker.
+// FICTIONAL demo data for "Alex Morgan", a 45-year-old office worker.
 // Every record here is synthetic and must be labelled as such in the UI.
 import { addDays, isoDate, startOfDay } from './dates.ts'
 import type { AppState, FollowUp, FunctionalCheckin, HealthObservation } from './types.ts'
@@ -88,7 +88,7 @@ export function buildDemoState(today = new Date(), makeId?: (prefix: string) => 
 
   return {
     version: 1,
-    profile: { displayName: 'Alex' },
+    profile: { displayName: 'Alex Morgan' },
     isDemo: true,
     clockOffsetDays: 0,
     observations: [neck, lb1, head, lb2, knee, lb3, wrist, lb4],

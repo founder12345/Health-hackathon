@@ -176,7 +176,7 @@ export function Layout({ children }: { children: ReactNode }) {
           {state.isDemo && (
             <div className="rounded-xl border border-amber-200 bg-amber-100/60 p-3 text-[12px] text-amber-600">
               <p className="font-semibold">Fictional demo data</p>
-              <p className="mt-0.5 text-navy-700">"Alex", 45, is a synthetic profile. No real health records are used.</p>
+              <p className="mt-0.5 text-navy-700">Alex Morgan, 45, is a fictional office worker tracking mobility and independence.</p>
             </div>
           )}
           <p className="px-1 text-[11px] leading-relaxed text-navy-400">{SAFETY_LINE}</p>

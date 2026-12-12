@@ -13,3 +13,4 @@
 | 2026-12-12 | Codex | Audited the engine, fixed data and reminder edge cases, and added the shared snapshot, AI context, and three fictional demo profiles. |
 | 2026-12-12 | Codex | Connected the MVP screens to the longevity engine and added isolated Supabase demo persistence, grounded summary fallback, and browser/backend integration tests. |
 | 2026-12-12 | Codex | Hardened demo validation, ordering, save retries, and summary requests. Verified the production demo in both storage modes and documented hosting and clinical gates. |
+| 2026-12-12 | Codex | Froze the Alex Morgan competition demo after three production rehearsals and documented the backup and judge Q&A. |

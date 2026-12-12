@@ -71,7 +71,7 @@ export function Settings() {
             <Button
               onClick={() => {
                 dispatch({ type: 'LOAD_DEMO' })
-                notify('Demo profile loaded', 'Fictional data for “Alex”, 45.')
+                notify('Demo profile loaded', 'Fictional data for “Alex Morgan”, 45.')
               }}
             >
               <FlaskConical size={16} /> Reset to demo data

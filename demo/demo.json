@@ -1,0 +1,113 @@
+{
+  "fictional": true,
+  "referenceOnly": true,
+  "profiles": [
+    {
+      "name": "Alex Morgan",
+      "age": 45,
+      "job": "Employé de bureau",
+      "lifestyle": "Jardinage le week-end",
+      "region": "Bas du dos",
+      "activity": "Réunion assise",
+      "prevention": "Rendez-vous généraliste prévu",
+      "entries": [
+        {
+          "day": -41,
+          "score": 3,
+          "context": "Après le bureau"
+        },
+        {
+          "day": -28,
+          "score": 4,
+          "context": "Après le jardinage"
+        },
+        {
+          "day": -16,
+          "score": 5,
+          "context": "Difficulté à se chausser"
+        },
+        {
+          "day": -4,
+          "score": 6,
+          "context": "Debout en réunion"
+        }
+      ],
+      "followUps": [
+        "Trois premières observations résolues",
+        "Dernière active, évolution inchangée"
+      ]
+    },
+    {
+      "name": "Malik",
+      "age": 42,
+      "job": "Illustrateur",
+      "lifestyle": "Dessin quotidien",
+      "region": "Poignet droit",
+      "activity": "Dessiner",
+      "prevention": "Bilan de prévention inscrit au calendrier",
+      "entries": [
+        {
+          "day": -41,
+          "score": 3,
+          "context": "Dessin ralenti"
+        },
+        {
+          "day": -28,
+          "score": 3,
+          "context": "Pauses inchangées"
+        },
+        {
+          "day": -16,
+          "score": 4,
+          "context": "Retour après résolution"
+        },
+        {
+          "day": -4,
+          "score": 5,
+          "context": "Dessin difficile"
+        }
+      ],
+      "followUps": [
+        "J−28 inchangé",
+        "J−21 résolu",
+        "J−4 aggravation"
+      ]
+    },
+    {
+      "name": "Élise",
+      "age": 68,
+      "job": "Enseignante retraitée",
+      "lifestyle": "Jardinage et marche",
+      "region": "Épaule droite",
+      "activity": "Atteindre une étagère",
+      "prevention": "Carnet vaccinal à revoir en consultation",
+      "entries": [
+        {
+          "day": -41,
+          "score": 5,
+          "context": "Étagère haute inaccessible"
+        },
+        {
+          "day": -28,
+          "score": 3,
+          "context": "Plus facile"
+        },
+        {
+          "day": -16,
+          "score": 3,
+          "context": "Nouvelle gêne"
+        },
+        {
+          "day": -4,
+          "score": 0,
+          "context": "Gêne disparue"
+        }
+      ],
+      "followUps": [
+        "J−28 amélioration",
+        "J−22 résolu",
+        "J−4 résolu"
+      ]
+    }
+  ]
+}

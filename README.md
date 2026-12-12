@@ -12,6 +12,7 @@ AI-powered longevity platform: an interactive body map that becomes a living, lo
 | What's been done | [docs/team/PROGRESS.md](docs/team/PROGRESS.md) |
 | Why we chose X | [docs/decisions/](docs/decisions/) |
 | Frontend code | [app/](app/) |
+| Élias, the 3D assistant | [app/src/features/assistant/](app/src/features/assistant/) |
 | Database & Edge Functions | [supabase/](supabase/) |
 | Design system, mockups, assets | [design/](design/) |
 | Utility scripts | [scripts/](scripts/) |

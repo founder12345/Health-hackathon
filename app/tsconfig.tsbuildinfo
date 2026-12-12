@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/features/assistant/assistantwidget.tsx","./src/features/assistant/eliasavatar.tsx","./src/features/assistant/eliasfallback.tsx","./src/features/assistant/assistantservice.ts","./src/features/assistant/eliasscene.ts"],"version":"5.9.3"}
